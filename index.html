@@ -1,476 +1,324 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
-
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kunal Pandya</title>
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css?family=Lato:300,400,700,900" rel="stylesheet">
-    <link rel="stylesheet" href="libs/font-awesome/css/font-awesome.min.css">
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300i,400" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kunal Pandya — Software Engineer</title>
+  <meta name="description" content="Kunal Pandya is a software engineer (BEng '26, Ontario Tech) building agentic AI systems, distributed systems, and CI/CD automation. Capstone: Testify, partnered with IBM Canada.">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="Kunal Pandya — Software Engineer">
+  <meta property="og:description" content="Agentic AI systems · Distributed systems · CI/CD automation. Drawn, dimensioned, and released for production.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kunalpanda.github.io/Portfolio/">
+  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <a class="skip" href="#assemblies">Skip to projects</a>
 
-    <div id="mobile-menu-open" class="shadow-large">
-        <i class="fa fa-bars" aria-hidden="true"></i>
-    </div>
-    <!-- End #mobile-menu-toggle -->
-    <header>
-        <div id="mobile-menu-close">
-            <span></span> <i class="fa fa-times" aria-hidden="true"></i>
+  <!-- Drawing sheet frame: fixed border + corner registration marks -->
+  <div class="sheet-frame" aria-hidden="true">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+  </div>
+
+  <!-- Zone rail: drawing grid references A–F double as navigation -->
+  <nav class="rail" aria-label="Sheet zones">
+    <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
+    <ul>
+      <li><a href="#title"      data-zone="title"><span>A</span><em>Title</em></a></li>
+      <li><a href="#specs"      data-zone="specs"><span>B</span><em>Specs</em></a></li>
+      <li><a href="#assemblies" data-zone="assemblies"><span>C</span><em>Assemblies</em></a></li>
+      <li><a href="#revisions"  data-zone="revisions"><span>D</span><em>Revisions</em></a></li>
+      <li><a href="#certs"      data-zone="certs"><span>E</span><em>Certs</em></a></li>
+      <li><a href="#bom"        data-zone="bom"><span>F</span><em>B.O.M.</em></a></li>
+      <li><a href="#signoff"    data-zone="signoff"><span>G</span><em>Sign-off</em></a></li>
+    </ul>
+  </nav>
+
+  <main class="sheet">
+
+    <!-- ZONE A — TITLE -->
+    <section class="zone hero" id="title" data-zone="title">
+      <div class="hero-top mono">
+        <span class="chip"><i class="dot"></i>OPEN TO WORK — NEW GRAD SWE</span>
+        <span class="sheet-ref">SHEET 1 OF 1 · DO NOT SCALE</span>
+      </div>
+
+      <div class="dim dim-h" aria-hidden="true">
+        <span class="dim-label">SOFTWARE ENGINEER — FULL SCALE</span>
+      </div>
+
+      <h1 class="name">KUNAL<br>PANDYA</h1>
+
+      <p class="hero-line">
+        Builds <span class="rotator" id="rotator">agentic AI systems</span><br class="sm-only">
+        that fix the pipelines other software breaks.
+      </p>
+
+      <dl class="spec-table mono">
+        <div><dt>EDUCATION</dt><dd>BEng Software Engineering · Ontario Tech '26</dd></div>
+        <div><dt>FOCUS</dt><dd>Agentic AI · Distributed systems · CI/CD</dd></div>
+        <div><dt>LOCATION</dt><dd>Ontario, Canada</dd></div>
+        <div><dt>LAST FIELD TEST</dt><dd>15-month internship · Hitachi Construction</dd></div>
+      </dl>
+
+      <div class="cta-row">
+        <a class="btn btn-solid" href="#assemblies">View assemblies ↓</a>
+        <a class="btn btn-line" href="Kunal%20Pandya%20Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+      </div>
+    </section>
+
+    <!-- ZONE B — SPECIFICATIONS -->
+    <section class="zone" id="specs" data-zone="specs">
+      <header class="zone-head reveal">
+        <span class="zone-tag mono">ZONE B</span>
+        <h2>Specifications</h2>
+        <p class="zone-sub">Measured results. Tolerances: none claimed that weren't hit.</p>
+      </header>
+      <div class="spec-grid">
+        <div class="spec reveal"><strong><span class="count" data-count="93" data-suffix="%">0%</span></strong><span class="mono">AI TEST-FIX ACCURACY<br>UP FROM 65% — TESTIFY</span></div>
+        <div class="spec reveal"><strong><span class="count" data-count="44">0</span></strong><span class="mono">INTEGRATION TESTS GENERATED<br>LIVE DEMO · IBM SPACE ROVER REPO</span></div>
+        <div class="spec reveal"><strong><span class="count" data-count="80" data-suffix="h">0h</span></strong><span class="mono">DESIGNER HOURS SAVED / YEAR<br>NX AUTOMATION · HITACHI</span></div>
+        <div class="spec reveal"><strong><span class="count" data-count="6" data-suffix="s">0s</span></strong><span class="mono">AUTOMATIC FAILOVER<br>PRIMARY→BACKUP · ATC SIM</span></div>
+      </div>
+    </section>
+
+    <!-- ZONE C — ASSEMBLIES -->
+    <section class="zone" id="assemblies" data-zone="assemblies">
+      <header class="zone-head reveal">
+        <span class="zone-tag mono">ZONE C</span>
+        <h2>Assemblies</h2>
+        <p class="zone-sub">Principal builds, drawn to detail. Sub-assemblies follow.</p>
+      </header>
+
+      <article class="assy featured reveal">
+        <div class="assy-meta mono">
+          <span class="assy-no">ASSY-001</span>
+          <span class="stamp stamp-orange">CAPSTONE · IBM PARTNER</span>
         </div>
-        <ul id="menu" class="shadow">
-            <li>
-                <a href="#about">About</a>
-            </li>
-            <li>
-                <a href="#experience">Experience</a>
-            </li>
-            <li>
-                <a href="#education">Education</a>
-            </li>
-            <li>
-                <a href="#project">Projects</a>
-            </li>
-            <li>
-                <a href="#skills">Skills</a>
-            </li>
+        <h3>Testify</h3>
+        <p>
+          Agentic AI system that repairs failing CI/CD pipelines and writes the integration
+          tests humans skip. Six microservices on GCP Cloud Run orchestrate Claude through
+          MCP tools against live Jenkins builds — built with a four-person team, partnered
+          with IBM Canada, and demoed against IBM's OpenLiberty Space Rover repository.
+        </p>
+        <ul class="callouts mono">
+          <li>65% → <b>93%</b> test-fix accuracy via MCP orchestration + real-time CI log analysis</li>
+          <li><b>44</b> integration tests generated in one live run · line coverage ~18% → <b>33%</b></li>
+          <li><b>50-interaction</b> agent workflows sustained — action logging + token-aware compression</li>
+          <li><b>6</b> Cloud Run microservices · secrets gated through GCP Secret Manager</li>
         </ul>
-    </header>
-    <!-- End header -->
-
-    <div id="lead">
-        <div id="lead-content">
-            <h1>Kunal Pandya</h1>
-            <h2>Software Engineer</h2>
-            <a href="Kunal Pandya Resume.pdf" target="_blank" class="btn-rounded-white" download>Get Resume</a>
+        <div class="assy-foot">
+          <span class="tech mono">Python · FastAPI · Claude API + MCP · React · TypeScript · GCP Cloud Run · Jenkins · Docker</span>
+          <a class="src mono" href="https://github.com/kunalpanda/Testify" target="_blank" rel="noopener">SOURCE ↗</a>
         </div>
-        <!-- End #lead-content -->
+      </article>
 
-        <div id="lead-overlay"></div>
-
-        <div id="lead-down">
-            <span>
-                <i class="fa fa-chevron-down" aria-hidden="true"></i>
-            </span>
+      <article class="assy reveal">
+        <div class="assy-meta mono">
+          <span class="assy-no">ASSY-002</span>
+          <span class="stamp">FAULT-TOLERANT</span>
         </div>
-        <!-- End #lead-down -->
-    </div>
-    <!-- End #lead -->
-
-    <div id="about">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <h2 class="heading">About Me</h2>
-                </div>
-                <div class="col-md-8">
-                    <p>
-                        I am currently pursuing a degree in Software Engineering at Ontario Tech University, where I am
-                        deeply passionate about programming.
-                        I thrive on solving problems and eagerly take on challenges that push me beyond my comfort zone,
-                        allowing me to learn and grow.
-                        Beyond my academic and professional interests, I have a keen interest in sports, particularly
-                        Formula 1 and cricket.
-                        I am also deeply fascinated by the world of business, with a long-term goal of launching my own
-                        startup.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- End #about -->
-
-    <div id="experience" class="background-alt">
-        <h2 class="heading">Experience</h2>
-        <div id="experience-timeline">
-
-            <div data-date="May 2024 – Aug 2025">
-                <h3>Hitachi Construction Truck Manufacturing</h3>
-                <h4>Systems Design Engineer Coop</h4>
-                <p>
-                <ul>
-                    <li>Designed and implemented VBA data-filtering algorithms to clean sensor data and identify
-                        multivariate relationships.</li>
-                    <li>Developed and implemented C# algorithms using .NET and OpenNX to optimize manufacturing design
-                        calculations in NX.</li>
-                    <li>Designed and modeled components in NX22 to minimize project costs and reduce complexity.</li>
-
-                </ul>
-                </p>
-            </div>
-
-            <div data-date="June 2023 – Aug 2023">
-                <h3>Vale</h3>
-                <h4>Information Technology Coop</h4>
-                <p>
-                <ul>
-                    <li>Automated data update processes using Microsoft Power Automate to ensure timely access to
-                        critical metrics.</li>
-                    <li>Designed and maintained an internal SharePoint site to efficiently organize and manage
-                        project-related documents and metrics.</li>
-                    <li>Redesigned internal forms and streamlined approval processes using Microsoft Power Automate and
-                        Power Apps.</li>
-
-                </ul>
-                </p>
-            </div>
-
-            <div data-date="September 2020 – April 2024">
-                <h3>Ultimate Coders</h3>
-                <h4>Programming Tutor</h4>
-                <p>
-                <ul>
-                    <li>Collaborated with fellow tutors to tailor the curriculum to meet individual student needs.</li>
-                    <li>Taught programming concepts, from basic to advanced, to students of various ages across multiple
-                        programming languages.</li>
-                    <li>Regularly assessed students to reevaluate their progress, reinforcing previously taught
-                        concepts.</li>
-
-                </ul>
-                </p>
-            </div>
-        </div>
-    </div>
-    <!-- End #experience -->
-
-    <div id="education">
-        <h2 class="heading">Education</h2>
-        <div class="education-block">
-            <h3>Ontario Tech University</h3>
-            <span class="education-date">Jan 2022 - Present</span>
-            <h4>Honors Bachelor of Software Engineering</h4>
-        </div>
-    </div>
-    <!-- End #education -->
-
-    <div id="project" class="background-alt">
-        <h2 class="heading">Projects</h2>
-        <div class="contain">
-            <div class="card">
-                <h3 class="title">K-Means Clustering</h3>
-                <div class="bar">
-                    <div class="emptybar"></div>
-                    <div class="filledbar"></div>
-                </div>
-                <div class="pic" style="top: 120px; left: 10%;">
-                    <img src="K_Means.png" alt="K-Means Clustering Image" width="200" height="80">
-                </div>
-                <div class="circle">
-                    <p>- Use Java to recreate the bases of K-means-clustering</p>
-                    <p>- Allow scalability by following SOLID principles</p>
-                </div>
-            </div>
-            <div class="card">
-                <h3 class="title">Freelance Marketplace Website</h3>
-                <div class="pic" style="top: 120px; left: 30%;">
-                    <img src="database.png" alt="Database stacked logo" width="100" height="80">
-                </div>
-                <div class="bar">
-                    <div class="emptybar"></div>
-                    <div class="filledbar"></div>
-                </div>
-                <div class="circle">
-                    <p>- Use PHP and MySQLi and RestFul API to setup a robust back-end</p>
-                    <p>- Design a expansive and efficient database for vertical and horizontal scalability</p>
-                </div>
-            </div>
-            <div class="card">
-                <h3 class="title">Machine Learning</h3>
-                <div class="pic" style="top: 120px; left: 30%;">
-                    <img src="ML.png" alt="ML Logo" width="100" height="80">
-                </div>
-                <div class="bar">
-                    <div class="emptybar"></div>
-                    <div class="filledbar"></div>
-                </div>
-                <div class="circle">
-                    <p>- Used TensorFlow libraries in PyCharm to train models</p>
-                    <p>- Trained linear regression, SVM, KNN and K means clustering models.</p>
-                </div>
-            </div>
-            <div class="card">
-                <h3 class="title">Real-Time Data Telemetry</h3>
-                <div class="pic" style="left: 30%; top: 120px;">
-                    <img src="code.png" alt="Girl in a jacket" width="100" height="80">
-                </div>
-                <div class="bar">
-                    <div class="emptybar"></div>
-                    <div class="filledbar"></div>
-                </div>
-                <div class="circle">
-                    <p>- Use PCAN-Basic, Cantools, Python-Can, Tkinter and Matplotlib libraries in Python to read and
-                        display CAN data</p>
-                    <p>- Use multithreading to read, parse and display the data in real time</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- End #education -->
-
-
-    <div id="skills">
-        <h2 class="heading">Skills</h2>
-        <ul>
-            <li>JavaScript</li>
-            <li>Python</li>
-            <li>Node.js</li>
-            <li>React</li>
-            <li>Java</li>
-            <li>C</li>
-            <li>C++</li>
-            <li>C#</li>
-            <li>.NET</li>
-            <li>VBA</li>
-            <li>TensorFlow</li>
-            <li>STM32CubeMX</li>
-            <li>Tensorflow</li>
-            <li>Shell Scripts</li>
-            <li>HTML</li>
-            <li>CSS</li>
-            <li>RestFul API</li>
-            <li>Sanity.io</li>
-            <li>MySQL</li>
-            <li>SolidWorks</li>
-            <li>NX</li>
-            <li>OpenNX API</li>
-            <li>MS Power Apps</li>
-            <li>MS Power Automate</li>
-            <li>MS SharePoint</li>
-            <li>MS Office</li>
+        <h3>Air Traffic Control Simulation</h3>
+        <p>
+          Distributed ATC system with a primary–backup replication protocol. 50+ concurrent
+          aircraft contend for 3 runways and 6 gates under priority scheduling while a
+          WebSocket dashboard streams live system state and operational statistics.
+        </p>
+        <ul class="callouts mono">
+          <li>Automatic failover in <b>6 s</b> · state replication every <b>2 s</b></li>
+          <li><b>50+</b> aircraft managed concurrently across shared runway/gate resources</li>
         </ul>
-    </div>
-    <!-- End #skills -->
-    <footer>
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-5 copyright">
-                    <p>
-                        Copyright &copy; <span id="current-year">2022</span> Kunal Pandya
-                    </p>
-                </div>
-                <div class="col-sm-2 top">
-                    <span id="to-top">
-                        <i class="fa fa-chevron-up" aria-hidden="true"></i>
-                    </span>
-                </div>
-                <div class="col-sm-5 social">
-                    <ul>
-                        <li>
-                            <a href="https://github.com/kunalpanda" target="_blank"><i class="fa fa-github"
-                                    aria-hidden="true"></i></a>
-                        </li>
-                        <li>
-                            <a href="https://www.linkedin.com/in/kunal-pandyaa/" target="_blank"><i
-                                    class="fa fa-linkedin" aria-hidden="true"></i></a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+        <div class="assy-foot">
+          <span class="tech mono">Java RMI · WebSockets · Multithreading</span>
+          <span class="src mono dim-text">SOURCE: ON REQUEST</span>
         </div>
+      </article>
+
+      <article class="assy reveal">
+        <div class="assy-meta mono">
+          <span class="assy-no">ASSY-003</span>
+          <span class="stamp">GENERATIVE AI</span>
+        </div>
+        <h3>RottED</h3>
+        <p>
+          An education platform that hijacks the doomscroll: long-form video becomes a feed of
+          AI-generated micro-lessons with synthesized images and audio overlays, produced by a
+          multi-step prompt-engineering pipeline with RAG-based summaries.
+        </p>
+        <ul class="callouts mono">
+          <li>Processes videos up to <b>500 MB</b> at <b>&lt;30 s</b> latency</li>
+          <li>On-the-fly image + audio overlay generation in the media pipeline</li>
+        </ul>
+        <div class="assy-foot">
+          <span class="tech mono">Python · Flask · Google Generative AI API · HTML/CSS/JS</span>
+          <span class="src mono dim-text">SOURCE: ON REQUEST</span>
+        </div>
+      </article>
+
+      <div class="detail-grid">
+        <article class="detail reveal">
+          <span class="mono detail-no">DETAIL-01</span>
+          <h4>One Horizon</h4>
+          <p>Interplanetary trajectory optimizer — best-first search with Pareto pruning over 2,500+ configurations; replaced 2,000+ live NASA Horizons calls with offline ephemeris caching at sub-km accuracy.</p>
+          <span class="tech mono">Python · NumPy · Poliastro · NASA JPL Horizons</span>
+        </article>
+        <article class="detail reveal">
+          <span class="mono detail-no">DETAIL-02</span>
+          <h4>NetWork</h4>
+          <p>Android social app for pickup sports — 100+ live event markers with geofenced notifications, BCrypt-secured auth, and RSVP / attendance tracking.</p>
+          <span class="tech mono">Kotlin · Room · Google Maps SDK</span>
+        </article>
+        <article class="detail reveal">
+          <span class="mono detail-no">DETAIL-03</span>
+          <h4>Smart Budget Categorizer</h4>
+          <p>Fully offline expense categorizer driven by a local Ollama LLM; two-stage category pipeline with vendor→category caching so repeat merchants never re-hit the model.</p>
+          <span class="tech mono">Python · Ollama · Pandas</span>
+        </article>
+        <article class="detail reveal">
+          <span class="mono detail-no">DETAIL-04</span>
+          <h4>Flight Booking Platform</h4>
+          <p>Spring Boot booking app with a CSV-parameterized JUnit 5 suite at 85%+ coverage, containerized and shipped to GCP through a GitHub Actions pipeline.</p>
+          <span class="tech mono">Spring Boot · JUnit 5 · Docker · Kubernetes · GCP</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ZONE D — REVISION HISTORY -->
+    <section class="zone" id="revisions" data-zone="revisions">
+      <header class="zone-head reveal">
+        <span class="zone-tag mono">ZONE D</span>
+        <h2>Revision history</h2>
+        <p class="zone-sub">Every engineer ships in revisions. Current build below.</p>
+      </header>
+
+      <div class="rev-table">
+        <article class="rev reveal">
+          <div class="rev-id mono"><span>REV 03</span><time>2024.05 – 2025.08</time></div>
+          <div class="rev-body">
+            <h3>Hitachi Construction Truck Manufacturing <span class="rev-role">Systems Design Engineering Intern · Guelph, ON</span></h3>
+            <ul>
+              <li>Automated manufacturing calculations in NX with C#/.NET and the OpenNX API — saving senior designers ~80 hours a year.</li>
+              <li>Traced a Windows 11 regression through a 25-year-old proprietary C++ codebase — low-level binary and bit-manipulation security routines — and restored the fleet-pricing platform within a week alongside the internal software team.</li>
+              <li>Built an MFC/C++ dashboard visualizing live CAN sensor data, plus a test bench simulating CAN traffic end-to-end.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="rev reveal">
+          <div class="rev-id mono"><span>REV 02</span><time>2023.06 – 2023.09</time></div>
+          <div class="rev-body">
+            <h3>Vale <span class="rev-role">Information Technology Co-op · Remote</span></h3>
+            <ul>
+              <li>Automated Project Controls data refreshes with Power Automate, keeping critical metrics current without manual updates.</li>
+              <li>Designed and ran the team's SharePoint site, streamlining document and metrics management.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="rev reveal">
+          <div class="rev-id mono"><span>REV 01</span><time>2020.09 – 2024.04</time></div>
+          <div class="rev-body">
+            <h3>Ultimate Coders <span class="rev-role">Programming Tutor · Scarborough, ON</span></h3>
+            <ul>
+              <li>Taught programming across multiple languages to groups of 5–6 students of widely varying ages, adapting the curriculum per student.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ZONE E — CERTIFICATION -->
+    <section class="zone" id="certs" data-zone="certs">
+      <header class="zone-head reveal">
+        <span class="zone-tag mono">ZONE E</span>
+        <h2>Certification</h2>
+        <p class="zone-sub">Material certified to spec. One credential, fully load-tested.</p>
+      </header>
+      <article class="cert reveal">
+        <span class="cert-seal mono" aria-hidden="true">OTU<br>'26</span>
+        <p class="cert-no mono">CERT NO. OTU-BENG-2026</p>
+        <h3>Bachelor of Engineering — Software Engineering</h3>
+        <dl class="cert-fields">
+          <div><dt class="mono">HOLDER</dt><dd>Kunal Pandya</dd></div>
+          <div><dt class="mono">ISSUED BY</dt><dd>Ontario Tech University · Oshawa, ON</dd></div>
+          <div><dt class="mono">PERIOD</dt><dd>2022.01 – 2026.05</dd></div>
+          <div><dt class="mono">CLASS</dt><dd>Honors BEng</dd></div>
+        </dl>
+        <p class="cert-endorse mono">ENDORSEMENT: Capstone — Testify (ASSY-001), built under an IBM Canada industry partnership and presented at the 2026 Capstone Exhibition.</p>
+      </article>
+    </section>
+
+    <!-- ZONE F — BILL OF MATERIALS -->
+    <section class="zone" id="bom" data-zone="bom">
+      <header class="zone-head reveal">
+        <span class="zone-tag mono">ZONE F</span>
+        <h2>Bill of materials</h2>
+        <p class="zone-sub">Parts in active service. No shelf-ware listed.</p>
+      </header>
+      <div class="bom-grid">
+        <div class="bom-row reveal">
+          <h4 class="mono">B.O.M. 01 — LANGUAGES</h4>
+          <p>Python · TypeScript · JavaScript · Java · C# · C++ · Kotlin · SQL · PHP · Bash</p>
+        </div>
+        <div class="bom-row reveal">
+          <h4 class="mono">B.O.M. 02 — BACKEND &amp; APIS</h4>
+          <p>FastAPI · Flask · Express.js · Spring Boot · .NET · REST · WebSockets</p>
+        </div>
+        <div class="bom-row reveal">
+          <h4 class="mono">B.O.M. 03 — CLOUD &amp; DEVOPS</h4>
+          <p>GCP (Cloud Run · GKE · Pub/Sub · Secret Manager) · Azure (Databricks · Data Factory) · Docker · Kubernetes · Jenkins · GitHub Actions · Git</p>
+        </div>
+        <div class="bom-row reveal">
+          <h4 class="mono">B.O.M. 04 — AI &amp; AGENTIC SYSTEMS</h4>
+          <p>Claude API · Model Context Protocol (MCP) · Prompt engineering · Ollama · Google Generative AI · scikit-learn · PySpark MLlib · Pandas · NumPy</p>
+        </div>
+        <div class="bom-row reveal">
+          <h4 class="mono">B.O.M. 05 — FRONTEND, MOBILE &amp; TESTING</h4>
+          <p>React · Vite · Tailwind CSS · Android SDK · Flutter · pytest · JUnit · Espresso · Postman</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONE G — SIGN-OFF -->
+    <section class="zone signoff" id="signoff" data-zone="signoff">
+      <header class="zone-head reveal">
+        <span class="zone-tag mono">ZONE G</span>
+        <h2>Sign-off</h2>
+      </header>
+      <div class="signoff-body reveal">
+        <div class="stamp-big" aria-hidden="true">APPROVED FOR<br>FULL-TIME DEPLOYMENT</div>
+        <p class="signoff-copy">
+          This engineer has cleared field testing and is released for production.
+          If you're building something that has to keep running — let's talk.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-solid" href="mailto:rrkspandya@gmail.com">Email me</a>
+          <a class="btn btn-line" href="https://github.com/kunalpanda" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn btn-line" href="https://www.linkedin.com/in/kunal-pandyaa/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn btn-line" href="Kunal%20Pandya%20Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+        </div>
+        <div class="signature mono">
+          <span class="sig-name">K. Pandya</span>
+          <span class="sig-meta">SIGNED · <span id="year">2026</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TITLE BLOCK -->
+    <footer class="title-block mono" aria-label="Drawing title block">
+      <div class="tb-cell tb-wide"><span>TITLE</span>PORTFOLIO — KUNAL PANDYA</div>
+      <div class="tb-cell"><span>DRAWN BY</span>K.P.</div>
+      <div class="tb-cell"><span>DATE</span><span id="tbYear">2026</span></div>
+      <div class="tb-cell"><span>SHEET</span>1 OF 1</div>
+      <div class="tb-cell"><span>REV</span>2.0</div>
+      <div class="tb-cell tb-wide"><span>MATERIALS</span>HTML · CSS · JS — 0 FRAMEWORKS, 0 DEPENDENCIES. VIEW SOURCE.</div>
     </footer>
-    <!-- End footer -->
+  </main>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-    <script src="js/scripts.min.js"></script>
+  <script src="js/main.js" defer></script>
 </body>
-<script>
-    (() => {
-        const CANVAS = document.getElementById('bg-canvas');
-        if (!CANVAS) return;
-        const CTX = CANVAS.getContext('2d');
-        const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1)); // cap for perf
-
-        // THEME
-        const COLOR_DOT = 'rgba(255,255,255,0.6)';
-        const COLOR_LINE = 'rgba(173,140,255,0.25)'; // lilac line
-        const BG_GRADIENT_STOPS = [
-            { stop: 0.00, color: '#2b1b89' },
-            { stop: 0.45, color: '#1f125f' },
-            { stop: 0.70, color: '#181b2f' },
-            { stop: 1.00, color: '#101423' },
-        ];
-
-
-        // SETTINGS
-        let PARTICLES = 100;            // will scale with screen size below
-        const MAX_SPEED = 0.3;          // px per frame (@1x)
-        const DOT_RADIUS = 2;
-        const LINK_DIST = 130;          // px distance to draw lines
-        const MOUSE_PULL = 0.06;        // attraction (+) or repulsion (-) coefficient
-        const USE_ATTRACTION = false;    // set true to attract to the cursor
-
-        // Respect reduced motion
-        const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (REDUCED) {
-            // Don’t animate, keep static gradient background
-            return;
-        }
-
-        // State
-        const mouse = { x: null, y: null, active: false };
-        let W = 0, H = 0, particles = [], rafId = 0;
-
-        // Put these near your other state vars once (outside the function):
-        // let SOLID_Y = 0, DOC_H = 0;
-
-        // add these once near your other globals:
-        let DOC_H = 0;
-
-        function resize() {
-            // viewport bitmap size (fast), we’ll draw scroll-aware content into it
-            W = window.innerWidth;
-            H = window.innerHeight;
-
-            // compute full document height so gradient spans the whole page visually
-            const docEl = document.documentElement;
-            const body = document.body || { scrollHeight: 0, offsetHeight: 0 };
-            DOC_H = Math.max(
-                H,
-                docEl.scrollHeight, docEl.offsetHeight, docEl.clientHeight,
-                body.scrollHeight, body.offsetHeight
-            );
-
-            CANVAS.width = Math.floor(W * DPR);
-            CANVAS.height = Math.floor(H * DPR);
-            CTX.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-            // particle density based on viewport (keeps perf stable)
-            const area = W * H;
-            PARTICLES = Math.min(500, Math.max(60, Math.floor(area / 12000)));
-
-            // rebuild if count changed a lot
-            if (!particles.length || Math.abs(particles.length - PARTICLES) > 10) {
-                particles = [];
-                for (let i = 0; i < PARTICLES; i++) {
-                    particles.push({
-                        x: Math.random() * W,
-                        y: Math.random() * H,
-                        vx: (Math.random() * 2 - 1) * MAX_SPEED,
-                        vy: (Math.random() * 2 - 1) * MAX_SPEED
-                    });
-                }
-            }
-        }
-
-
-        function drawBackground() {
-            const g = CTX.createLinearGradient(0, 0, 0, H);
-            for (const s of BG_GRADIENT_STOPS) g.addColorStop(s.stop, s.color);
-            CTX.fillStyle = g;
-            CTX.fillRect(0, 0, W, H);
-        }
-
-
-
-        function update() {
-            for (const p of particles) {
-                // Cursor interaction
-                if (mouse.active && mouse.x != null) {
-                    const dx = mouse.x - p.x;
-                    const dy = mouse.y - p.y;
-                    const d2 = dx * dx + dy * dy;
-                    const range = 160; // influence radius
-                    if (d2 < range * range) {
-                        const d = Math.sqrt(d2) || 1;
-                        const ux = dx / d, uy = dy / d;
-                        const k = (USE_ATTRACTION ? 1 : -1) * MOUSE_PULL * (1 - d / range);
-                        p.vx += ux * k;
-                        p.vy += uy * k;
-                    }
-                }
-
-                // Natural motion
-                p.x += p.vx;
-                p.y += p.vy;
-
-                // Gentle wrap
-                if (p.x < -20) p.x = W + 20;
-                if (p.y < -20) p.y = H + 20;
-                if (p.x > W + 20) p.x = -20;
-                if (p.y > H + 20) p.y = -20;
-
-                // Slight velocity damping for stability
-                p.vx *= 0.995;
-                p.vy *= 0.995;
-            }
-        }
-
-        function draw() {
-            drawBackground();
-
-            // Draw links
-            CTX.lineWidth = 1;
-            CTX.strokeStyle = COLOR_LINE;
-            for (let i = 0; i < particles.length; i++) {
-                const p1 = particles[i];
-                for (let j = i + 1; j < particles.length; j++) {
-                    const p2 = particles[j];
-                    const dx = p1.x - p2.x, dy = p1.y - p2.y;
-                    const d2 = dx * dx + dy * dy;
-                    if (d2 < LINK_DIST * LINK_DIST) {
-                        const alpha = 1 - Math.sqrt(d2) / LINK_DIST;
-                        CTX.globalAlpha = Math.max(0.08, alpha * 0.6);
-                        CTX.beginPath();
-                        CTX.moveTo(p1.x, p1.y);
-                        CTX.lineTo(p2.x, p2.y);
-                        CTX.stroke();
-                    }
-                }
-            }
-            CTX.globalAlpha = 1;
-
-            // Draw dots
-            CTX.fillStyle = COLOR_DOT;
-            for (const p of particles) {
-                CTX.beginPath();
-                CTX.arc(p.x, p.y, DOT_RADIUS, 0, Math.PI * 2);
-                CTX.fill();
-            }
-        }
-
-        function loop() {
-            update();
-            draw();
-            rafId = requestAnimationFrame(loop);
-        }
-
-        // Events
-        window.addEventListener('resize', resize, { passive: true });
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-            mouse.active = true;
-        }, { passive: true });
-
-        window.addEventListener('mouseleave', () => { mouse.active = false; }, { passive: true });
-        // Touch fallback (gentle auto drift instead of heavy tracking)
-        window.addEventListener('touchstart', (e) => {
-            const t = e.touches[0];
-            mouse.x = t.clientX; mouse.y = t.clientY; mouse.active = true;
-        }, { passive: true });
-        window.addEventListener('touchend', () => { mouse.active = false; }, { passive: true });
-
-        // Init
-        resize();
-        loop();
-
-        // If the tab is hidden, pause to save battery
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) cancelAnimationFrame(rafId);
-            else loop();
-        });
-    })();
-</script>
-
-
 </html>
