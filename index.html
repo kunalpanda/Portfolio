@@ -3,297 +3,447 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kunal Pandya — Software Engineer</title>
-  <meta name="description" content="Kunal Pandya is a software engineer (BEng '26, Ontario Tech) building agentic AI systems, distributed systems, and CI/CD automation. Capstone: Testify, partnered with IBM Canada.">
-  <meta name="theme-color" content="#0b1220">
-  <meta property="og:title" content="Kunal Pandya — Software Engineer">
-  <meta property="og:description" content="Agentic AI systems · Distributed systems · CI/CD automation. Drawn, dimensioned, and released for production.">
+  <title>Kunal Pandya — Software Developer, Test Engineering</title>
+  <meta name="description" content="Kunal Pandya is a software developer on the test engineering team at Siemens RUGGEDCOM: production support, security remediation and C#/.NET tooling. Builds agentic AI systems on the side.">
+  <meta name="theme-color" content="#07090d">
+  <meta property="og:title" content="Kunal Pandya — Software Developer, Test Engineering">
+  <meta property="og:description" content="Keeps production software running, patched and secure. Siemens RUGGEDCOM test engineering · agentic AI on the side.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kunalpanda.github.io/Portfolio/">
+  <meta property="og:image" content="https://kunalpanda.github.io/Portfolio/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Flag JS early: effect-only styles apply only when a script is there to run them -->
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <a class="skip" href="#assemblies">Skip to projects</a>
+  <a class="skip" href="#reports">Skip to the field reports</a>
 
-  <!-- Drawing sheet frame: fixed border + corner registration marks -->
-  <div class="sheet-frame" aria-hidden="true">
-    <span class="corner tl"></span><span class="corner tr"></span>
-    <span class="corner bl"></span><span class="corner br"></span>
-  </div>
+  <header class="bar">
+    <a class="mark mono" href="#top" aria-label="Kunal Pandya, back to top">KP<span>/01</span></a>
+    <nav aria-label="Sections">
+      <a href="#status">Status</a>
+      <a href="#reports">Field reports</a>
+      <a href="#log">Log</a>
+      <a href="#builds">Builds</a>
+      <a href="#signoff" class="bar-cta">Contact</a>
+    </nav>
+  </header>
 
-  <!-- Zone rail: drawing grid references A–F double as navigation -->
-  <nav class="rail" aria-label="Sheet zones">
-    <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
-    <ul>
-      <li><a href="#title"      data-zone="title"><span>A</span><em>Title</em></a></li>
-      <li><a href="#specs"      data-zone="specs"><span>B</span><em>Specs</em></a></li>
-      <li><a href="#assemblies" data-zone="assemblies"><span>C</span><em>Assemblies</em></a></li>
-      <li><a href="#revisions"  data-zone="revisions"><span>D</span><em>Revisions</em></a></li>
-      <li><a href="#certs"      data-zone="certs"><span>E</span><em>Certs</em></a></li>
-      <li><a href="#bom"        data-zone="bom"><span>F</span><em>B.O.M.</em></a></li>
-      <li><a href="#signoff"    data-zone="signoff"><span>G</span><em>Sign-off</em></a></li>
-    </ul>
-  </nav>
+  <!-- HERO — the network that the rest of the page grows out of -->
+  <section class="hero" id="top" aria-label="Introduction">
+    <div class="hero-pin">
+      <canvas class="hero-net" id="heroNet" aria-hidden="true"></canvas>
 
-  <main class="sheet">
+      <div class="hero-inner" id="heroInner">
+        <div class="hero-top mono">
+          <span class="chip"><i class="lamp"></i>ONLINE · SIEMENS RUGGEDCOM</span>
+          <span class="fw-count" aria-hidden="true">FIREWALL · <b id="drops">000</b> THREATS DROPPED</span>
+        </div>
 
-    <!-- ZONE A — TITLE -->
-    <section class="zone hero" id="title" data-zone="title">
-      <div class="hero-top mono">
-        <span class="chip"><i class="dot"></i>OPEN TO WORK — NEW GRAD SWE</span>
-        <span class="sheet-ref">SHEET 1 OF 1 · DO NOT SCALE</span>
+        <h1 class="name" id="name"><span>Kunal</span> <span>Pandya</span></h1>
+
+        <p class="role mono decode" id="role">Software developer · test engineering</p>
+        <p class="hero-line">
+          I keep production software running, patched and secure. Test engineering at
+          Siemens RUGGEDCOM by day; agentic AI systems after hours.
+        </p>
+
+        <div class="hero-foot">
+          <dl class="spec mono">
+            <div><dt>ROLE</dt><dd>Software Developer · Oct 2026 –</dd></div>
+            <div><dt>ALSO</dt><dd>Generalist Expert · Mercor (contract)</dd></div>
+            <div><dt>EDUCATION</dt><dd>BEng Software Eng · Ontario Tech '26</dd></div>
+          </dl>
+          <div class="cta-row">
+            <a class="btn btn-solid" href="#reports">Read the incident report</a>
+            <a class="btn btn-line" href="Kunal%20Pandya%20Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          </div>
+        </div>
+        <p class="hero-hint mono" aria-hidden="true"><span class="hint-mouse">Move the cursor: it's the firewall. </span>Scroll to route the traffic ↓</p>
       </div>
+    </div>
+  </section>
 
-      <div class="dim dim-h" aria-hidden="true">
-        <span class="dim-label">SOFTWARE ENGINEER — FULL SCALE</span>
-      </div>
+  <main class="station" id="main">
+    <!-- Spine: the trunk link the hero's traffic flows into. Decorative. -->
+    <div class="spine" id="spine" aria-hidden="true">
+      <div class="spine-fill" id="spineFill"></div>
+      <div class="spine-packets" id="spinePackets"></div>
+    </div>
 
-      <h1 class="name">KUNAL<br>PANDYA</h1>
-
-      <p class="hero-line">
-        Builds <span class="rotator" id="rotator">agentic AI systems</span><br class="sm-only">
-        that fix the pipelines other software breaks.
-      </p>
-
-      <dl class="spec-table mono">
-        <div><dt>EDUCATION</dt><dd>BEng Software Engineering · Ontario Tech '26</dd></div>
-        <div><dt>FOCUS</dt><dd>Agentic AI · Distributed systems · CI/CD</dd></div>
-        <div><dt>LOCATION</dt><dd>Ontario, Canada</dd></div>
-        <div><dt>LAST FIELD TEST</dt><dd>15-month internship · Hitachi Construction</dd></div>
-      </dl>
-
-      <div class="cta-row">
-        <a class="btn btn-solid" href="#assemblies">View assemblies ↓</a>
-        <a class="btn btn-line" href="Kunal%20Pandya%20Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+    <!-- 01 — STATUS -->
+    <section class="stage" id="status">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">01 · STATUS</span>
+        <div class="clip"><h2>Status readout</h2></div>
+        <p class="stage-sub">Measured results, nothing rounded up.</p>
+      </header>
+      <div class="readouts">
+        <figure class="readout">
+          <strong><span class="odometer" data-value="18">18</span></strong>
+          <figcaption class="mono"><b>OPEN DEPENDENCY VULNERABILITIES</b>Down from 160 on a legacy ML project, in one week</figcaption>
+        </figure>
+        <figure class="readout">
+          <strong class="ok"><span class="odometer" data-value="0">0</span></strong>
+          <figcaption class="mono"><b>ROLLBACKS</b>Production outage fixed forward in under an hour</figcaption>
+        </figure>
+        <figure class="readout">
+          <strong><span class="odometer" data-value="3" data-suffix="/3">3/3</span></strong>
+          <figcaption class="mono"><b>TEST ENGINEERING SUBTEAMS</b>QA, automation and production</figcaption>
+        </figure>
+        <figure class="readout">
+          <strong><span class="odometer" data-value="93" data-suffix="%">93%</span></strong>
+          <figcaption class="mono"><b>AI TEST-FIX ACCURACY</b>Up from 65% on Testify, my capstone</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- ZONE B — SPECIFICATIONS -->
-    <section class="zone" id="specs" data-zone="specs">
-      <header class="zone-head reveal">
-        <span class="zone-tag mono">ZONE B</span>
-        <h2>Specifications</h2>
-        <p class="zone-sub">Measured results. Tolerances: none claimed that weren't hit.</p>
+    <!-- 02 — FIELD REPORTS -->
+    <section class="stage" id="reports">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">02 · FIELD REPORTS</span>
+        <div class="clip"><h2>Field reports</h2></div>
+        <p class="stage-sub">Two reports from the production floor. Scroll to replay the incident.</p>
       </header>
-      <div class="spec-grid">
-        <div class="spec reveal"><strong><span class="count" data-count="93" data-suffix="%">0%</span></strong><span class="mono">AI TEST-FIX ACCURACY<br>UP FROM 65% — TESTIFY</span></div>
-        <div class="spec reveal"><strong><span class="count" data-count="44">0</span></strong><span class="mono">INTEGRATION TESTS GENERATED<br>LIVE DEMO · IBM SPACE ROVER REPO</span></div>
-        <div class="spec reveal"><strong><span class="count" data-count="80" data-suffix="h">0h</span></strong><span class="mono">DESIGNER HOURS SAVED / YEAR<br>NX AUTOMATION · HITACHI</span></div>
-        <div class="spec reveal"><strong><span class="count" data-count="6" data-suffix="s">0s</span></strong><span class="mono">AUTOMATIC FAILOVER<br>PRIMARY→BACKUP · ATC SIM</span></div>
-      </div>
+
+      <article class="incident" aria-labelledby="inc-title">
+        <div class="inc-panel" id="incPanel" data-state="ok">
+          <p class="mono inc-id">INC-001 · SEV-1</p>
+          <h3 id="inc-title" class="decode">Forward fix under load</h3>
+          <div class="inc-lamp mono">
+            <i class="lamp lamp-big" aria-hidden="true"></i>
+            <span><small>LINE STATUS</small><b id="incState">NOMINAL</b></span>
+          </div>
+          <ol class="inc-phases mono" aria-hidden="true">
+            <li>DEPLOY</li><li>FAULT</li><li>DIAGNOSE</li><li>PATCH</li><li>RESTORED</li>
+          </ol>
+          <div class="inc-meter" aria-hidden="true"><span id="incMeter"></span></div>
+          <p class="inc-outcome mono">OUTAGE &lt; 1 H · ROLLBACKS 0</p>
+        </div>
+
+        <ol class="inc-steps">
+          <li class="inc-step" data-state="ok" data-label="NOMINAL">
+            <span class="mono step-tag">01 · DEPLOY</span>
+            <p>A release I wrote ships to production.</p>
+          </li>
+          <li class="inc-step" data-state="down" data-label="LINE DOWN">
+            <span class="mono step-tag">02 · FAULT</span>
+            <p>Part of the production line stops. The release had exposed a database bug that only shows up with real products on the line, so no test environment could have caught it.</p>
+          </li>
+          <li class="inc-step" data-state="triage" data-label="TRIAGE">
+            <span class="mono step-tag">03 · DIAGNOSE</span>
+            <p>I spent my lunch break tracing the failure live against production behaviour and isolated it to the database path.</p>
+          </li>
+          <li class="inc-step" data-state="triage" data-label="PATCHING">
+            <span class="mono step-tag">04 · PATCH</span>
+            <p>Instead of rolling back and losing the release, I wrote the fix and deployed it forward, in real time.</p>
+          </li>
+          <li class="inc-step" data-state="ok" data-label="RESTORED">
+            <span class="mono step-tag">05 · RESTORED</span>
+            <p>The line is back within the hour, with zero rollbacks. My code, my incident, my fix.</p>
+          </li>
+        </ol>
+      </article>
+
+      <article class="change" aria-labelledby="chg-title">
+        <div class="change-head">
+          <p class="mono inc-id">CHG-001 · SECURITY</p>
+          <span class="tag mono">1 WEEK</span>
+        </div>
+        <h3 id="chg-title">Legacy ML project: dependency remediation</h3>
+        <div class="vuln" id="vuln" role="img" aria-label="Known dependency vulnerabilities reduced from 160 to 18">
+          <div class="vuln-row mono"><span>BEFORE</span><i class="vbar vbar-before"></i><b>160</b></div>
+          <div class="vuln-row mono"><span>AFTER</span><i class="vbar vbar-after"></i><b>18</b></div>
+        </div>
+        <ul class="asserts mono">
+          <li><b>PASS</b><span>Inherited an unfamiliar legacy ML codebase and used AI to map its current behaviour</span></li>
+          <li><b>PASS</b><span>Picked each upgrade version by comparing output behaviour, so the transition was seamless</span></li>
+          <li><b>PASS</b><span>The 18 left have no upstream patch; documented mitigations to justify the risk acceptance</span></li>
+        </ul>
+      </article>
     </section>
 
-    <!-- ZONE C — ASSEMBLIES -->
-    <section class="zone" id="assemblies" data-zone="assemblies">
-      <header class="zone-head reveal">
-        <span class="zone-tag mono">ZONE C</span>
-        <h2>Assemblies</h2>
-        <p class="zone-sub">Principal builds, drawn to detail. Sub-assemblies follow.</p>
+    <!-- 03 — LOG -->
+    <section class="stage" id="log">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">03 · STATION LOG</span>
+        <div class="clip"><h2>Station log</h2></div>
+        <p class="stage-sub">Every station I've run, newest first.</p>
       </header>
 
-      <article class="assy featured reveal">
-        <div class="assy-meta mono">
-          <span class="assy-no">ASSY-001</span>
-          <span class="stamp stamp-orange">CAPSTONE · IBM PARTNER</span>
-        </div>
-        <h3>Testify</h3>
-        <p>
-          Agentic AI system that repairs failing CI/CD pipelines and writes the integration
-          tests humans skip. Six microservices on GCP Cloud Run orchestrate Claude through
-          MCP tools against live Jenkins builds — built with a four-person team, partnered
-          with IBM Canada, and demoed against IBM's OpenLiberty Space Rover repository.
-        </p>
-        <ul class="callouts mono">
-          <li>65% → <b>93%</b> test-fix accuracy via MCP orchestration + real-time CI log analysis</li>
-          <li><b>44</b> integration tests generated in one live run · line coverage ~18% → <b>33%</b></li>
-          <li><b>50-interaction</b> agent workflows sustained — action logging + token-aware compression</li>
-          <li><b>6</b> Cloud Run microservices · secrets gated through GCP Secret Manager</li>
-        </ul>
-        <div class="assy-foot">
-          <span class="tech mono">Python · FastAPI · Claude API + MCP · React · TypeScript · GCP Cloud Run · Jenkins · Docker</span>
-          <a class="src mono" href="https://github.com/kunalpanda/Testify" target="_blank" rel="noopener">SOURCE ↗</a>
-        </div>
-      </article>
-
-      <article class="assy reveal">
-        <div class="assy-meta mono">
-          <span class="assy-no">ASSY-002</span>
-          <span class="stamp">FAULT-TOLERANT</span>
-        </div>
-        <h3>Air Traffic Control Simulation</h3>
-        <p>
-          Distributed ATC system with a primary–backup replication protocol. 50+ concurrent
-          aircraft contend for 3 runways and 6 gates under priority scheduling while a
-          WebSocket dashboard streams live system state and operational statistics.
-        </p>
-        <ul class="callouts mono">
-          <li>Automatic failover in <b>6 s</b> · state replication every <b>2 s</b></li>
-          <li><b>50+</b> aircraft managed concurrently across shared runway/gate resources</li>
-        </ul>
-        <div class="assy-foot">
-          <span class="tech mono">Java RMI · WebSockets · Multithreading</span>
-          <span class="src mono dim-text">SOURCE: ON REQUEST</span>
-        </div>
-      </article>
-
-      <article class="assy reveal">
-        <div class="assy-meta mono">
-          <span class="assy-no">ASSY-003</span>
-          <span class="stamp">GENERATIVE AI</span>
-        </div>
-        <h3>RottED</h3>
-        <p>
-          An education platform that hijacks the doomscroll: long-form video becomes a feed of
-          AI-generated micro-lessons with synthesized images and audio overlays, produced by a
-          multi-step prompt-engineering pipeline with RAG-based summaries.
-        </p>
-        <ul class="callouts mono">
-          <li>Processes videos up to <b>500 MB</b> at <b>&lt;30 s</b> latency</li>
-          <li>On-the-fly image + audio overlay generation in the media pipeline</li>
-        </ul>
-        <div class="assy-foot">
-          <span class="tech mono">Python · Flask · Google Generative AI API · HTML/CSS/JS</span>
-          <span class="src mono dim-text">SOURCE: ON REQUEST</span>
-        </div>
-      </article>
-
-      <div class="detail-grid">
-        <article class="detail reveal">
-          <span class="mono detail-no">DETAIL-01</span>
-          <h4>One Horizon</h4>
-          <p>Interplanetary trajectory optimizer — best-first search with Pareto pruning over 2,500+ configurations; replaced 2,000+ live NASA Horizons calls with offline ephemeris caching at sub-km accuracy.</p>
-          <span class="tech mono">Python · NumPy · Poliastro · NASA JPL Horizons</span>
-        </article>
-        <article class="detail reveal">
-          <span class="mono detail-no">DETAIL-02</span>
-          <h4>NetWork</h4>
-          <p>Android social app for pickup sports — 100+ live event markers with geofenced notifications, BCrypt-secured auth, and RSVP / attendance tracking.</p>
-          <span class="tech mono">Kotlin · Room · Google Maps SDK</span>
-        </article>
-        <article class="detail reveal">
-          <span class="mono detail-no">DETAIL-03</span>
-          <h4>Smart Budget Categorizer</h4>
-          <p>Fully offline expense categorizer driven by a local Ollama LLM; two-stage category pipeline with vendor→category caching so repeat merchants never re-hit the model.</p>
-          <span class="tech mono">Python · Ollama · Pandas</span>
-        </article>
-        <article class="detail reveal">
-          <span class="mono detail-no">DETAIL-04</span>
-          <h4>Flight Booking Platform</h4>
-          <p>Spring Boot booking app with a CSV-parameterized JUnit 5 suite at 85%+ coverage, containerized and shipped to GCP through a GitHub Actions pipeline.</p>
-          <span class="tech mono">Spring Boot · JUnit 5 · Docker · Kubernetes · GCP</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- ZONE D — REVISION HISTORY -->
-    <section class="zone" id="revisions" data-zone="revisions">
-      <header class="zone-head reveal">
-        <span class="zone-tag mono">ZONE D</span>
-        <h2>Revision history</h2>
-        <p class="zone-sub">Every engineer ships in revisions. Current build below.</p>
-      </header>
-
-      <div class="rev-table">
-        <article class="rev reveal">
-          <div class="rev-id mono"><span>REV 03</span><time>2024.05 – 2025.08</time></div>
-          <div class="rev-body">
-            <h3>Hitachi Construction Truck Manufacturing <span class="rev-role">Systems Design Engineering Intern · Guelph, ON</span></h3>
+      <div class="log">
+        <article class="log-entry live">
+          <div class="log-id mono">
+            <span class="pill pill-live"><i class="lamp"></i>ACTIVE</span>
+            <time>2026.10 – NOW</time>
+          </div>
+          <div class="log-body">
+            <h3>Siemens RUGGEDCOM <span class="log-role">Software Developer · Test Engineering</span></h3>
             <ul>
-              <li>Automated manufacturing calculations in NX with C#/.NET and the OpenNX API — saving senior designers ~80 hours a year.</li>
-              <li>Traced a Windows 11 regression through a 25-year-old proprietary C++ codebase — low-level binary and bit-manipulation security routines — and restored the fleet-pricing platform within a week alongside the internal software team.</li>
-              <li>Built an MFC/C++ dashboard visualizing live CAN sensor data, plus a test bench simulating CAN traffic end-to-end.</li>
+              <li>Production support for a manufacturing facility building rugged networking equipment, from unexpected errors to emergency software fixes.</li>
+              <li>Work with the cybersecurity team to resolve SonarQube code-scan findings and upgrade vulnerable dependencies flagged by Mend.io.</li>
+              <li>On all three test engineering subteams (QA, automation and production), building tooling for test and floor tasks like picking and kitting.</li>
+              <li>C# / .NET applications on SQL databases with stored procedures (SSMS).</li>
             </ul>
           </div>
         </article>
-        <article class="rev reveal">
-          <div class="rev-id mono"><span>REV 02</span><time>2023.06 – 2023.09</time></div>
-          <div class="rev-body">
-            <h3>Vale <span class="rev-role">Information Technology Co-op · Remote</span></h3>
+
+        <article class="log-entry live">
+          <div class="log-id mono">
+            <span class="pill pill-live"><i class="lamp"></i>ACTIVE</span>
+            <time>CONTRACT</time>
+          </div>
+          <div class="log-body">
+            <h3>Mercor <span class="log-role">Generalist Expert · Contractor</span></h3>
+            <p class="redacted mono"><span aria-hidden="true">████████ ███ ██████████ ████</span> Details under NDA</p>
+          </div>
+        </article>
+
+        <article class="log-entry">
+          <div class="log-id mono">
+            <span class="pill">CLOSED</span>
+            <time>2024.05 – 2025.08</time>
+          </div>
+          <div class="log-body">
+            <h3>Hitachi Construction Truck Manufacturing <span class="log-role">Systems Design Engineering Intern · Guelph, ON</span></h3>
+            <ul>
+              <li>Automated manufacturing calculations in NX with C#/.NET and the OpenNX API, saving senior designers about 80 hours a year.</li>
+              <li>Traced a Windows 11 regression through a 25-year-old proprietary C++ codebase (low-level binary and bit-manipulation security routines) and restored the fleet-pricing platform within a week.</li>
+              <li>Built an MFC/C++ dashboard for live CAN sensor data, plus a test bench simulating CAN traffic end to end.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="log-entry">
+          <div class="log-id mono">
+            <span class="pill">CLOSED</span>
+            <time>2023.06 – 2023.09</time>
+          </div>
+          <div class="log-body">
+            <h3>Vale <span class="log-role">Information Technology Co-op · Remote</span></h3>
             <ul>
               <li>Automated Project Controls data refreshes with Power Automate, keeping critical metrics current without manual updates.</li>
-              <li>Designed and ran the team's SharePoint site, streamlining document and metrics management.</li>
+              <li>Designed and ran the team's SharePoint site for document and metrics management.</li>
             </ul>
           </div>
         </article>
-        <article class="rev reveal">
-          <div class="rev-id mono"><span>REV 01</span><time>2020.09 – 2024.04</time></div>
-          <div class="rev-body">
-            <h3>Ultimate Coders <span class="rev-role">Programming Tutor · Scarborough, ON</span></h3>
+
+        <article class="log-entry">
+          <div class="log-id mono">
+            <span class="pill">CLOSED</span>
+            <time>2020.09 – 2024.04</time>
+          </div>
+          <div class="log-body">
+            <h3>Ultimate Coders <span class="log-role">Programming Tutor · Scarborough, ON</span></h3>
             <ul>
-              <li>Taught programming across multiple languages to groups of 5–6 students of widely varying ages, adapting the curriculum per student.</li>
+              <li>Taught programming across several languages to groups of 5–6 students of widely varying ages, adapting the curriculum to each student.</li>
             </ul>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- ZONE E — CERTIFICATION -->
-    <section class="zone" id="certs" data-zone="certs">
-      <header class="zone-head reveal">
-        <span class="zone-tag mono">ZONE E</span>
-        <h2>Certification</h2>
-        <p class="zone-sub">Material certified to spec. One credential, fully load-tested.</p>
+    <!-- 04 — BUILDS -->
+    <section class="stage" id="builds">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">04 · BUILDS</span>
+        <div class="clip"><h2>Builds under test</h2></div>
+        <p class="stage-sub">Seven builds on one switch. Pick a port, or use the arrow keys.</p>
       </header>
-      <article class="cert reveal">
-        <span class="cert-seal mono" aria-hidden="true">OTU<br>'26</span>
-        <p class="cert-no mono">CERT NO. OTU-BENG-2026</p>
-        <h3>Bachelor of Engineering — Software Engineering</h3>
-        <dl class="cert-fields">
-          <div><dt class="mono">HOLDER</dt><dd>Kunal Pandya</dd></div>
-          <div><dt class="mono">ISSUED BY</dt><dd>Ontario Tech University · Oshawa, ON</dd></div>
-          <div><dt class="mono">PERIOD</dt><dd>2022.01 – 2026.05</dd></div>
-          <div><dt class="mono">CLASS</dt><dd>Honors BEng</dd></div>
-        </dl>
-        <p class="cert-endorse mono">ENDORSEMENT: Capstone — Testify (ASSY-001), built under an IBM Canada industry partnership and presented at the 2026 Capstone Exhibition.</p>
-      </article>
+
+      <!-- Switch port panel: one port per project. Selecting a port links it to the screen. -->
+      <div class="switch" id="switch">
+        <div class="switch-face">
+          <div class="switch-brand mono"><span>KP-SW07 · PROJECT SWITCH</span><span class="switch-status"><i class="lamp"></i>7 / 7 LINK UP</span></div>
+          <div class="port-row" role="tablist" aria-label="Projects">
+            <button type="button" class="port-btn" role="tab" id="port-1" aria-controls="proj-1" aria-selected="true" tabindex="0">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">01</span><span class="port-name mono">TESTIFY</span>
+            </button>
+            <button type="button" class="port-btn" role="tab" id="port-2" aria-controls="proj-2" aria-selected="false" tabindex="-1">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">02</span><span class="port-name mono">ATC SIM</span>
+            </button>
+            <button type="button" class="port-btn" role="tab" id="port-3" aria-controls="proj-3" aria-selected="false" tabindex="-1">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">03</span><span class="port-name mono">ROTTED</span>
+            </button>
+            <button type="button" class="port-btn" role="tab" id="port-4" aria-controls="proj-4" aria-selected="false" tabindex="-1">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">04</span><span class="port-name mono">ONE HORIZON</span>
+            </button>
+            <button type="button" class="port-btn" role="tab" id="port-5" aria-controls="proj-5" aria-selected="false" tabindex="-1">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">05</span><span class="port-name mono">NETWORK</span>
+            </button>
+            <button type="button" class="port-btn" role="tab" id="port-6" aria-controls="proj-6" aria-selected="false" tabindex="-1">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">06</span><span class="port-name mono">BUDGET LLM</span>
+            </button>
+            <button type="button" class="port-btn" role="tab" id="port-7" aria-controls="proj-7" aria-selected="false" tabindex="-1">
+              <span class="port-led" aria-hidden="true"></span><span class="port-jack" aria-hidden="true"></span>
+              <span class="port-no mono">07</span><span class="port-name mono">FLIGHT BOOKING</span>
+            </button>
+          </div>
+        </div>
+        <div class="patch" id="patch" aria-hidden="true"><i></i></div>
+        <div class="screen" id="screen">
+          <div class="screen-bar mono" aria-hidden="true">
+            <span id="screenLabel">PORT 01 · LINK UP</span>
+            <span class="screen-nav"><button type="button" data-dir="-1" tabindex="-1">← PREV</button><button type="button" data-dir="1" tabindex="-1">NEXT →</button></span>
+          </div>
+          <article role="tabpanel" id="proj-1" aria-labelledby="port-1" class="pcard featured agent">
+              <p class="agent-prompt mono">Repair the failing pipeline, then test it</p>
+              <div class="agent-stage">
+                <div class="build-meta mono" data-step="Registering the build"><span class="build-no">PORT 01</span><span class="tag tag-hot">CAPSTONE · IBM PARTNER</span></div>
+                <h3 data-step="Naming the system">Testify</h3>
+                <p data-step="Writing the summary">An agentic AI system that repairs failing CI/CD pipelines and writes the integration tests humans skip. Six Cloud Run microservices orchestrate Claude through MCP tools against live Jenkins builds, with IBM Canada.</p>
+                <ul class="asserts mono" data-step="Running the evaluations">
+                  <li><b>PASS</b><span>Test-fix accuracy 65% → <em>93%</em></span></li>
+                  <li><b>PASS</b><span><em>44</em> integration tests in one live run; coverage 18% → <em>33%</em></span></li>
+                  <li><b>PASS</b><span><em>50-interaction</em> agent workflows sustained</span></li>
+                </ul>
+                <div class="build-foot" data-step="Linking the source">
+                  <span class="tech mono">Python · FastAPI · Claude + MCP · React · GCP · Jenkins</span>
+                  <a class="src mono" href="https://github.com/kunalpanda/Testify" target="_blank" rel="noopener">SOURCE ↗</a>
+                </div>
+                <span class="agent-cursor" aria-hidden="true"></span>
+              </div>
+              <p class="agent-bar mono"><span class="agent-status" aria-hidden="true"></span><button type="button" class="agent-skip" hidden>Skip</button></p>
+            </article>
+          <article role="tabpanel" id="proj-2" aria-labelledby="port-2" class="pcard">
+              <div class="build-meta mono"><span class="build-no">PORT 02</span><span class="tag">FAULT-TOLERANT</span></div>
+              <h3>Air Traffic Control Sim</h3>
+              <p>A distributed ATC system with primary–backup replication. Aircraft contend for 3 runways and 6 gates under priority scheduling, with a live WebSocket dashboard.</p>
+              <ul class="asserts mono">
+                <li><b>PASS</b><span>Automatic failover in <em>6 s</em>; state replicated every <em>2 s</em></span></li>
+                <li><b>PASS</b><span><em>50+</em> aircraft managed concurrently</span></li>
+              </ul>
+              <div class="build-foot"><span class="tech mono">Java RMI · WebSockets · Multithreading</span><span class="src mono muted">SOURCE ON REQUEST</span></div>
+            </article>
+          <article role="tabpanel" id="proj-3" aria-labelledby="port-3" class="pcard">
+              <div class="build-meta mono"><span class="build-no">PORT 03</span><span class="tag">GENERATIVE AI</span></div>
+              <h3>RottED</h3>
+              <p>An education platform that hijacks the doomscroll: long-form video becomes a feed of AI-generated micro-lessons with synthesized images and audio, built on a multi-step prompt pipeline with RAG summaries.</p>
+              <ul class="asserts mono">
+                <li><b>PASS</b><span>Videos up to <em>500 MB</em> processed in <em>&lt;30 s</em></span></li>
+                <li><b>PASS</b><span>On-the-fly image and audio overlay generation</span></li>
+              </ul>
+              <div class="build-foot"><span class="tech mono">Python · Flask · Google Generative AI</span><span class="src mono muted">SOURCE ON REQUEST</span></div>
+            </article>
+          <article role="tabpanel" id="proj-4" aria-labelledby="port-4" class="pcard">
+              <div class="build-meta mono"><span class="build-no">PORT 04</span><span class="tag">OPTIMIZATION</span></div>
+              <h3>One Horizon</h3>
+              <p>Interplanetary trajectory optimizer: best-first search with Pareto pruning over 2,500+ configurations.</p>
+              <ul class="asserts mono">
+                <li><b>PASS</b><span><em>2,000+</em> live NASA Horizons calls replaced by offline ephemeris caching</span></li>
+                <li><b>PASS</b><span>Sub-km accuracy kept against live data</span></li>
+              </ul>
+              <div class="build-foot"><span class="tech mono">Python · NumPy · Poliastro · NASA JPL Horizons</span></div>
+            </article>
+          <article role="tabpanel" id="proj-5" aria-labelledby="port-5" class="pcard">
+              <div class="build-meta mono"><span class="build-no">PORT 05</span><span class="tag">ANDROID</span></div>
+              <h3>NetWork</h3>
+              <p>Android social app for pickup sports, with live event markers on a map and RSVP and attendance tracking.</p>
+              <ul class="asserts mono">
+                <li><b>PASS</b><span><em>100+</em> live event markers with geofenced notifications</span></li>
+                <li><b>PASS</b><span>BCrypt-secured authentication</span></li>
+              </ul>
+              <div class="build-foot"><span class="tech mono">Kotlin · Room · Google Maps SDK</span></div>
+            </article>
+          <article role="tabpanel" id="proj-6" aria-labelledby="port-6" class="pcard">
+              <div class="build-meta mono"><span class="build-no">PORT 06</span><span class="tag">LOCAL LLM</span></div>
+              <h3>Smart Budget Categorizer</h3>
+              <p>Fully offline expense categorizer running on a local Ollama LLM, with a two-stage category pipeline.</p>
+              <ul class="asserts mono">
+                <li><b>PASS</b><span>Vendor → category caching: repeat merchants never re-hit the model</span></li>
+                <li><b>PASS</b><span>No data leaves the machine</span></li>
+              </ul>
+              <div class="build-foot"><span class="tech mono">Python · Ollama · Pandas</span></div>
+            </article>
+          <article role="tabpanel" id="proj-7" aria-labelledby="port-7" class="pcard">
+              <div class="build-meta mono"><span class="build-no">PORT 07</span><span class="tag">CI / CD</span></div>
+              <h3>Flight Booking Platform</h3>
+              <p>Spring Boot booking app, containerized and shipped to GCP through a GitHub Actions pipeline.</p>
+              <ul class="asserts mono">
+                <li><b>PASS</b><span>CSV-parameterized JUnit 5 suite at <em>85%+</em> coverage</span></li>
+                <li><b>PASS</b><span>Docker + Kubernetes deploy on GCP</span></li>
+              </ul>
+              <div class="build-foot"><span class="tech mono">Spring Boot · JUnit 5 · Docker · Kubernetes · GCP</span></div>
+            </article>
+        </div>
+      </div>
     </section>
 
-    <!-- ZONE F — BILL OF MATERIALS -->
-    <section class="zone" id="bom" data-zone="bom">
-      <header class="zone-head reveal">
-        <span class="zone-tag mono">ZONE F</span>
-        <h2>Bill of materials</h2>
-        <p class="zone-sub">Parts in active service. No shelf-ware listed.</p>
+    <!-- 05 — TOOLCHAIN (with education) -->
+    <section class="stage" id="toolchain">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">05 · TOOLCHAIN</span>
+        <div class="clip"><h2>Toolchain</h2></div>
+        <p class="stage-sub">Equipment in active service, and where it was calibrated.</p>
       </header>
-      <div class="bom-grid">
-        <div class="bom-row reveal">
-          <h4 class="mono">B.O.M. 01 — LANGUAGES</h4>
-          <p>Python · TypeScript · JavaScript · Java · C# · C++ · Kotlin · SQL · PHP · Bash</p>
+
+      <article class="cert">
+        <p class="cert-no mono">CALIBRATION · ONTARIO TECH UNIVERSITY</p>
+        <h3>Bachelor of Engineering, Software Engineering</h3>
+        <dl class="cert-fields">
+          <div><dt class="mono">PERIOD</dt><dd>2022.01 – 2026.05</dd></div>
+          <div><dt class="mono">CLASS</dt><dd>Honours BEng · Oshawa, ON</dd></div>
+          <div><dt class="mono">CAPSTONE</dt><dd>Testify (BUILD-001), with IBM Canada</dd></div>
+        </dl>
+      </article>
+
+      <div class="tool-grid">
+        <div class="tool-row">
+          <h3 class="mono">01 · LANGUAGES</h3>
+          <p>C# · Python · TypeScript · JavaScript · Java · C++ · SQL · Kotlin · PHP · Bash</p>
         </div>
-        <div class="bom-row reveal">
-          <h4 class="mono">B.O.M. 02 — BACKEND &amp; APIS</h4>
-          <p>FastAPI · Flask · Express.js · Spring Boot · .NET · REST · WebSockets</p>
+        <div class="tool-row">
+          <h3 class="mono">02 · BACKEND &amp; DATA</h3>
+          <p>.NET · SQL Server stored procedures · SSMS · FastAPI · Flask · Express.js · Spring Boot · REST · WebSockets</p>
         </div>
-        <div class="bom-row reveal">
-          <h4 class="mono">B.O.M. 03 — CLOUD &amp; DEVOPS</h4>
+        <div class="tool-row">
+          <h3 class="mono">03 · SECURITY &amp; QUALITY</h3>
+          <p>SonarQube · Mend.io · dependency remediation · risk acceptance · pytest · JUnit · Espresso · Postman</p>
+        </div>
+        <div class="tool-row">
+          <h3 class="mono">04 · CLOUD &amp; DEVOPS</h3>
           <p>GCP (Cloud Run · GKE · Pub/Sub · Secret Manager) · Azure (Databricks · Data Factory) · Docker · Kubernetes · Jenkins · GitHub Actions · Git</p>
         </div>
-        <div class="bom-row reveal">
-          <h4 class="mono">B.O.M. 04 — AI &amp; AGENTIC SYSTEMS</h4>
+        <div class="tool-row">
+          <h3 class="mono">05 · AI &amp; AGENTIC SYSTEMS</h3>
           <p>Claude API · Model Context Protocol (MCP) · Prompt engineering · Ollama · Google Generative AI · scikit-learn · PySpark MLlib · Pandas · NumPy</p>
         </div>
-        <div class="bom-row reveal">
-          <h4 class="mono">B.O.M. 05 — FRONTEND, MOBILE &amp; TESTING</h4>
-          <p>React · Vite · Tailwind CSS · Android SDK · Flutter · pytest · JUnit · Espresso · Postman</p>
+        <div class="tool-row">
+          <h3 class="mono">06 · FRONTEND &amp; MOBILE</h3>
+          <p>React · Vite · Tailwind CSS · Android SDK · Flutter</p>
         </div>
       </div>
     </section>
 
-    <!-- ZONE G — SIGN-OFF -->
-    <section class="zone signoff" id="signoff" data-zone="signoff">
-      <header class="zone-head reveal">
-        <span class="zone-tag mono">ZONE G</span>
-        <h2>Sign-off</h2>
+    <!-- 06 — CONNECT -->
+    <section class="stage signoff" id="signoff">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">06 · CONNECT</span>
+        <div class="clip"><h2>Open a connection</h2></div>
       </header>
-      <div class="signoff-body reveal">
-        <div class="stamp-big" aria-hidden="true">APPROVED FOR<br>FULL-TIME DEPLOYMENT</div>
+      <div class="signoff-body">
         <p class="signoff-copy">
-          This engineer has cleared field testing and is released for production.
-          If you're building something that has to keep running — let's talk.
+          If you're building something that has to keep running, or you want to talk
+          test engineering, security or agentic AI, my inbox is open.
         </p>
         <div class="cta-row">
           <a class="btn btn-solid" href="mailto:rrkspandya@gmail.com">Email me</a>
@@ -301,21 +451,14 @@
           <a class="btn btn-line" href="https://www.linkedin.com/in/kunal-pandyaa/" target="_blank" rel="noopener">LinkedIn ↗</a>
           <a class="btn btn-line" href="Kunal%20Pandya%20Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
         </div>
-        <div class="signature mono">
-          <span class="sig-name">K. Pandya</span>
-          <span class="sig-meta">SIGNED · <span id="year">2026</span></span>
-        </div>
       </div>
     </section>
 
-    <!-- TITLE BLOCK -->
-    <footer class="title-block mono" aria-label="Drawing title block">
-      <div class="tb-cell tb-wide"><span>TITLE</span>PORTFOLIO — KUNAL PANDYA</div>
-      <div class="tb-cell"><span>DRAWN BY</span>K.P.</div>
-      <div class="tb-cell"><span>DATE</span><span id="tbYear">2026</span></div>
-      <div class="tb-cell"><span>SHEET</span>1 OF 1</div>
-      <div class="tb-cell"><span>REV</span>2.0</div>
-      <div class="tb-cell tb-wide"><span>MATERIALS</span>HTML · CSS · JS — 0 FRAMEWORKS, 0 DEPENDENCIES. VIEW SOURCE.</div>
+    <footer class="report mono" aria-label="Site details">
+      <div class="r-cell r-wide"><span>NODE</span>KUNAL PANDYA · KP/01</div>
+      <div class="r-cell"><span>UPDATED</span><span class="yr">2026</span></div>
+      <div class="r-cell"><span>STATUS</span><b class="pass-text">ALL CHECKS PASS</b></div>
+      <div class="r-cell r-wide"><span>STACK</span>HTML · CSS · JS. 0 FRAMEWORKS, 0 DEPENDENCIES. VIEW SOURCE.</div>
     </footer>
   </main>
 

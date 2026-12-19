@@ -1,32 +1,53 @@
 # Kunal Pandya — Portfolio
 
-Personal portfolio, designed as an **engineering drawing sheet**: dimension lines, a revision-history table for experience, a bill of materials for skills, and a sign-off block for contact. The concept bridges my two worlds — systems design engineering (Hitachi, NX, CAN) and software (Testify, distributed systems, CI/CD).
+Personal portfolio built as **one network**. The hero is a live mesh that spells my name, with packets routing across it and the cursor acting as a firewall that drops threat packets. Scrolling breaks the mesh apart into packets that drain into a single trunk link (the spine), and each section lights up as traffic reaches it. It reflects my work in test engineering at Siemens RUGGEDCOM.
 
 **Live:** https://kunalpanda.github.io/Portfolio/
 
 ## Stack
 
 - HTML + CSS + vanilla JS
-- **0 frameworks, 0 dependencies, 0 build step** — exactly three files do everything
+- **0 frameworks, 0 dependencies, 0 build step**
 - Fonts: Big Shoulders Display, IBM Plex Sans, IBM Plex Mono (Google Fonts)
 
 ## Structure
 
 ```
-index.html       — content (zones A–G: title, specs, assemblies, revisions, certification, B.O.M., sign-off)
-css/style.css    — full design system (drafting-paper grid, sheet frame, stamps)
-js/main.js       — zone rail progress, scroll reveals, spec counters, hero rotator
-_archive/        — previous template (gitignored; safe to delete)
+index.html       — content (hero, status, field reports, station log, builds, toolchain, connect)
+css/style.css    — design system (flat state colours, spine, readouts, incident replay, switch panel)
+js/main.js       — hero mesh, spine, decode, odometer, switch panel, agentic build, incident replay
+og-image.png     — 1200×630 link-preview image
 ```
+
+## Interactions
+
+Adapted from the creative-frontend skill's `references/animations.md`:
+
+- **Hero mesh (recipe 4, particles):** the `<h1>` is sampled into nodes that assemble on load and disintegrate into the spine on scroll.
+- **Firewall:** on mouse and trackpad, nodes give way around the cursor, the links it inspects turn amber, and threat packets are dropped.
+- **Text decode (12):** the role line and the incident title.
+- **Number odometer (13):** status readouts.
+- **Clip-path reveal (10):** section headings, triggered when traffic on the spine reaches them.
+- **Incident replay:** a sticky status panel that steps from nominal to line down to restored.
+- **Switch port panel:** the seven projects are ports on a network switch. Picking a port (click, arrow keys, or prev/next, which wrap around) blinks its LED, runs a patch cable to the screen and wipes the project in with a clip-path. Without JavaScript the projects are a plain list.
+- **Scroll:** the hero is not pinned, so every wheel notch moves the page; the mesh breaks apart as the hero leaves the screen.
+- **Agentic build (5):** the Testify card assembles itself.
+
+## Performance
+
+Target: 24 fps or better on every state with a 4× CPU slowdown.
+
+- The hero canvas renders at 1× density. Once assembled, the mesh is baked to an offscreen canvas and blitted; only packets and the firewall patch redraw.
+- Moving dots are batched into a few paths by alpha, not drawn one at a time.
+- Adaptive quality: if frames run below 24 fps for half a second, traffic is thinned, then the mesh coarsened.
+- The spine updates on scroll only; its packets are a CSS animation.
 
 ## Editing content
 
-Everything lives in `index.html` — no build step. Update the resume PDF by replacing `Kunal Pandya Resume.pdf`.
-
-A React + TypeScript port of this site lives in the sibling `portfolio-react` repo for comparison.
+Everything lives in `index.html`. Update the resume by replacing `Kunal Pandya Resume.pdf`.
 
 ## Notes
 
-- Respects `prefers-reduced-motion`
-- Responsive down to mobile (zone rail becomes a bottom bar)
-- The old template (jQuery/Bootstrap/gulp) was retired in Rev 2.0
+- Content stays visible without JS. Hidden-until-revealed styles apply only once JS has loaded.
+- Respects `prefers-reduced-motion`: the hero mesh is drawn once as a still, and every other effect has a static fallback.
+- Responsive down to mobile, where the topology nav becomes a bottom bar.
