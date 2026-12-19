@@ -540,7 +540,13 @@
     let queued = false;
     const update = () => {
       queued = false;
-      const front = clamp(innerHeight * .68 - main.getBoundingClientRect().top, 0, height);
+      // The traffic front sits a little above the bottom of the screen; over the last screen of
+      // scroll it catches up so the spine is full when the page ends.
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const mainTop = main.getBoundingClientRect().top;
+      const frontAtEnd = innerHeight * .68 - (mainTop + scrollY - maxScroll);
+      const catchUp = clamp(1 - (maxScroll - scrollY) / innerHeight);
+      const front = clamp(innerHeight * .68 - mainTop + Math.max(0, height - frontAtEnd) * catchUp, 0, height);
       fill.style.transform = `scaleY(${front / height})`;
       lane.style.height = `${front}px`;
       heads.forEach((h, i) => {
@@ -1218,10 +1224,56 @@
     });
   }
 
+  /* ==========================================================
+     EDGE BOUNCE: scrolling past the top or bottom stretches the
+     page a little and springs it back. Normal scrolling stays
+     native and 1:1; this only runs when the page cannot move.
+     ========================================================== */
+  function edgeBounce() {
+    if (reducedMotion) return;
+    const parts = [$("#top"), $("#main")].filter(Boolean);
+    if (!parts.length) return;
+    document.documentElement.classList.add("edge-bounce");
+    const MAX = 140;                                       // furthest the page can stretch, px
+    let offset = 0, raf = 0, last = 0, held = 0, touchY = null;
+    const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const apply = () => {
+      const v = Math.abs(offset) < .5 ? "" : `translateY(${offset.toFixed(1)}px)`;
+      parts.forEach(el => { el.style.transform = v; });
+    };
+    const settle = now => {                                // spring back once input stops
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (now - held > 90) offset *= Math.exp(-dt * 11);
+      if (Math.abs(offset) < .5) { offset = 0; apply(); raf = 0; return; }
+      apply();
+      raf = requestAnimationFrame(settle);
+    };
+    const pull = delta => {                                // resistance grows as it stretches
+      offset = clamp(offset + delta * (1 - Math.abs(offset) / MAX) * .45, -MAX, MAX);
+      held = performance.now();
+      apply();
+      if (!raf) { last = held; raf = requestAnimationFrame(settle); }
+    };
+    addEventListener("wheel", e => {
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      if (scrollY <= 0 && dy < 0) pull(-dy);
+      else if (scrollY >= maxScroll() - 1 && dy > 0) pull(-dy);
+    }, { passive: true });
+    addEventListener("touchstart", e => { touchY = e.touches[0].clientY; }, { passive: true });
+    addEventListener("touchmove", e => {
+      if (touchY === null) return;
+      const y = e.touches[0].clientY, dy = y - touchY;
+      touchY = y;
+      if ((scrollY <= 0 && dy > 0) || (scrollY >= maxScroll() - 1 && dy < 0)) pull(dy);
+    }, { passive: true });
+    addEventListener("touchend", () => { touchY = null; held = 0; }, { passive: true });
+  }
+
   /* ---------- Wire up ---------- */
   heroNetwork();
   incidentReplay();                                  // before the spine measures the page
   spineFlow();
+  edgeBounce();
 
   const role = $("#role");
   if (role) setTimeout(() => decode(role, 900), 1300);   // after the mesh has mostly assembled
