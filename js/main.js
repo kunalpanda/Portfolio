@@ -947,6 +947,11 @@
         g.stroke();
         g.globalAlpha = 1;
       }
+      if (a < 1) {                                          // the ghost line: where every dot will land
+        g.globalAlpha = .16; g.fillStyle = C.muted; g.beginPath();
+        for (const d of dots) if (d.k < .97) g.rect(d.hx - sz / 2, d.hy - sz / 2, sz, sz);
+        g.fill(); g.globalAlpha = 1;
+      }
       buckets.clear();
       for (const d of dots) {
         if (d.k <= 0) continue;
@@ -994,7 +999,7 @@
       ctx.clearRect(-ox, 0, W + ox, H);
 
       // Mesh layer: every frame while assembling, then only when the state changes
-      const key = a >= 1 ? keyOf(S) : "moving";
+      const key = a >= 1 ? keyOf(S) : a <= 0 ? "ghost" : "moving";
       if (key === "moving" || key !== meshKey) {
         mctx.setTransform(1, 0, 0, 1, ox, 0);
         mctx.clearRect(-ox, 0, W + ox, H);
@@ -1092,102 +1097,87 @@
       swapTimer = setTimeout(() => { caption.textContent = texts[beatNow]; caption.classList.remove("swap"); }, 160);
     }
 
-    /* ----- The expand: the Siemens card from the Log opens into the frame around the replay -----
-       The pinned stretch has two parts: a short intro (the card expands, its header becomes the
-       bar, the replay reveals, dots pour out of the bar), then the story itself. */
+    /* ----- Skeleton handoff (recipe 14): the frame and placeholders are there the moment the
+       section enters, so it never looks empty. Scrolling hands each placeholder off to its real
+       content (the Siemens bar decodes in, then the incident header, then the caption and
+       timeline), and finally the dots pour out of the bar to light the ghost line. ----- */
     const pinEl = $(".replay-pin", root);
-    const stage = $("#replayStage");
     const zoom = $("#zoomCanvas");
-    const stats = bar ? $(".case-stats", bar) : null;
-    let F = 110 / 270;                                      // intro share of the pinned scroll: 110vh of it (set in measure)
-    let zctx, ZW = 0, ZH = 0, zx = 28, colW = 0, barH = 0, statsH = 0, lastI = -1;
+    const head = $(".replay-head", root), foot = $(".replay-foot", root);
+    const groups = [
+      { at: .04, els: [bar], parts: () => [$(".pill", bar), $("time", bar), $(".case-co", bar), $(".log-role", bar)], decode: $(".case-co", bar) },
+      { at: .26, els: [head], parts: () => [$(".inc-id", head), $("#inc-title"), $(".replay-status", head)], decode: $("#inc-title") },
+      { at: .44, els: [foot], parts: () => [$("#rpCaption"), $(".replay-outage", foot), $(".replay-beats", foot), $(".replay-meter", foot)] }
+    ];
+    groups.forEach(g => { g.els.forEach(el => el.classList.add("handoff")); g.sk = 1; g.on = false; g.rects = []; });
+    let F = .3;                                             // intro share of the pinned scroll (set in measure)
+    let zctx, ZW = 0, ZH = 0, frameY0 = 64, ruleY = 0, dirty = true, skLast = 0;
     function zoomLayout() {
       ({ ctx: zctx, w: ZW, h: ZH } = fitCanvas(zoom, 1));
-      zx = pinEl.getBoundingClientRect().left - zoom.getBoundingClientRect().left;
-      colW = pinEl.clientWidth;
-      barH = bar.offsetHeight; statsH = stats ? stats.offsetHeight : 0;
-      lastI = -1;
+      const zr = zoom.getBoundingClientRect();
+      groups.forEach(g => {
+        g.rects = g.parts().filter(Boolean).map(el => {
+          const r = el.getBoundingClientRect();
+          const w = el.id === "rpCaption" ? Math.min(r.width, 520) : el.matches(".replay-beats, .replay-meter") ? r.width : Math.min(r.width, el.scrollWidth || r.width);
+          return { x: r.left - zr.left, y: r.top - zr.top, w, h: Math.max(4, r.height) };
+        });
+      });
+      ruleY = bar.getBoundingClientRect().bottom - zr.top + 10;
+      dirty = true;
     }
-    const BAR_TOP = 74;                                     // matches .replay-on .case-bar { top }
-    function dotRect(x0, y0, x1, y1, alpha) {               // a frame made of mesh dots
-      const s = 7;
+    function dotBlock(x, y, w, h, alpha) {                  // a placeholder made of mesh dots
+      const s = 7, rows = Math.max(1, Math.round(h / s) - 1);
       zctx.globalAlpha = alpha;
       zctx.beginPath();
-      const nx = Math.max(1, Math.round((x1 - x0) / s)), ny = Math.max(1, Math.round((y1 - y0) / s));
-      for (let i = 0; i <= nx; i++) { const x = lerp(x0, x1, i / nx); zctx.rect(x - 1, y0 - 1, 2, 2); zctx.rect(x - 1, y1 - 1, 2, 2); }
-      for (let j = 1; j < ny; j++) { const y = lerp(y0, y1, j / ny); zctx.rect(x0 - 1, y - 1, 2, 2); zctx.rect(x1 - 1, y - 1, 2, 2); }
+      for (let j = 0; j < rows; j++) {
+        const yy = y + h / 2 + (j - (rows - 1) / 2) * s;
+        for (let xx = x; xx <= x + w; xx += s) zctx.rect(xx - 1, yy - 1, 2, 2);
+      }
       zctx.fill();
     }
-    function brackets(x0, y0, x1, y1) {                     // accent corners lead the expansion
-      const arm = 4, s = 7;
+    function dotLine(x0, y0, x1, y1, alpha) {
+      const s = 7, n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / s));
+      zctx.globalAlpha = alpha;
+      zctx.beginPath();
+      for (let i = 0; i <= n; i++) zctx.rect(lerp(x0, x1, i / n) - 1, lerp(y0, y1, i / n) - 1, 2, 2);
+      zctx.fill();
+    }
+    function drawFrame() {
+      zctx.clearRect(0, 0, ZW, ZH);
+      const x0 = 8, x1 = ZW - 8, y0 = frameY0, y1 = pinEl.clientHeight - 8;
+      zctx.fillStyle = COLOR.text;
+      dotLine(x0, y0, x1, y0, .32); dotLine(x0, y1, x1, y1, .32);
+      dotLine(x0, y0, x0, y1, .32); dotLine(x1, y0, x1, y1, .32);
+      dotLine(x0, ruleY, x1, ruleY, .18);
+      groups.forEach(g => { if (g.sk > .01) g.rects.forEach(r => dotBlock(r.x, r.y, r.w, r.h, .2 * g.sk)); });
       zctx.globalAlpha = 1;
-      zctx.fillStyle = COLOR.accent;
+      zctx.fillStyle = COLOR.accent;                       // corner brackets, as on the switch and hero
       zctx.beginPath();
       for (const [cx, cy, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
-        for (let k = 0; k <= arm; k++) { zctx.rect(cx + dx * k * s - 1.5, cy - 1.5, 3, 3); zctx.rect(cx - 1.5, cy + dy * k * s - 1.5, 3, 3); }
+        for (let k = 0; k <= 4; k++) { zctx.rect(cx + dx * k * 7 - 1.5, cy - 1.5, 3, 3); zctx.rect(cx - 1.5, cy + dy * k * 7 - 1.5, 3, 3); }
       }
       zctx.fill();
     }
-    function intro(i) {
-      // 1. fly: the card comes down from the Log above, trailing dots
-      // 2. expand: it lands, its frame opens to fill the screen, the card rises into the bar
-      // 3. reveal: the stats fade, the replay is revealed top to bottom
-      const H = pinEl.clientHeight;
-      const cardH = barH + statsH;
-      const centerTop = (H - cardH) / 2;
-      const f = easeOut(clamp(i / .24));                    // flight
-      const e = easeInOut(clamp((i - .26) / .4));           // card -> frame
-      const flyTop = lerp(-cardH - 90, centerTop, f);
-      const barTop = lerp(flyTop, BAR_TOP, e);
-      bar.style.transform = `translateY(${(barTop - BAR_TOP).toFixed(1)}px)`;
-      bar.style.opacity = String(clamp(i / .03));
-      if (stats) stats.style.opacity = String(1 - clamp((i - .42) / .14));
-      const r = easeOut(clamp((i - .6) / .24));             // the replay is revealed top to bottom
-      stage.style.opacity = r > 0 ? "1" : "0";
-      stage.style.clipPath = r < 1 ? `inset(0 0 ${((1 - r) * 100).toFixed(2)}% 0)` : "none";
-
-      if (Math.abs(i - lastI) < 1e-4) return;              // the canvas only redraws when it moves
-      lastI = i;
-      zctx.clearRect(0, 0, ZW, ZH);
-      if (i <= 0) return;
-      const cx0 = zx - 18, cx1 = zx + colW + 18;
-
-      // flight trail: dots streaming back up toward the Log, thinning out
-      if (f < 1) {
-        const s = 7, tail = Math.min(barTop - 14, H * .6 * (1 - f) + 120);
-        zctx.fillStyle = COLOR.accent;
-        for (const x of [cx0, cx1]) {
-          for (let d = 0; d < tail; d += s) {
-            const y = barTop - 14 - d;
-            if (y < 0) break;
-            zctx.globalAlpha = .9 * (1 - d / tail);
-            zctx.fillRect(x - 1, y - 1, 2, 2);
-          }
+    function intro(i, dt) {
+      let moving = false;
+      groups.forEach(g => {
+        const on = i >= g.at;
+        if (on !== g.on) {
+          g.on = on;
+          g.els.forEach(el => el.classList.toggle("live", on));
+          if (on && g.decode && !g.decoded) { g.decoded = true; decode(g.decode, 650); }
         }
-      }
-
-      const pad = lerp(18, 0, e);
-      const x0 = lerp(cx0, 8, e), x1 = lerp(cx1, ZW - 8, e);
-      const y0 = lerp(barTop - pad - 14, 64, e), y1 = lerp(barTop + cardH + 18, H - 8, e);
-      zctx.fillStyle = COLOR.text;
-      dotRect(x0, y0, x1, y1, .32 * clamp((f - .6) / .4 + e));   // the frame settles in as it lands
-      if (e > .6) dotRect(x0, BAR_TOP + barH + 8, x1, BAR_TOP + barH + 8, .2 * clamp((e - .6) / .4));
-      if (r > 0 && r < 1) {
-        const top = stage.getBoundingClientRect().top - zoom.getBoundingClientRect().top;
-        const y = top + stage.clientHeight * r;
-        zctx.fillStyle = COLOR.accent;
-        dotRect(x0, y, x1, y, .9);
-        zctx.fillStyle = COLOR.text;
-      }
-      brackets(x0, y0, x1, y1);
-      zctx.globalAlpha = 1;
+        const target = on ? 0 : 1;                          // placeholders crossfade out in about 250 ms
+        if (g.sk !== target) { g.sk = target ? Math.min(1, g.sk + dt * 4) : Math.max(0, g.sk - dt * 4); moving = true; }
+      });
+      if (moving || dirty) { drawFrame(); dirty = false; }
     }
 
     /* ----- Scroll: intro, then the pinned story ----- */
     let target = 0, shown = 0, iTarget = 0, iShown = 0;
     const measure = () => {
       const r = root.getBoundingClientRect();
-      F = clamp(innerHeight * 1.1 / Math.max(1, r.height - innerHeight), .1, .8);
+      F = clamp(innerHeight * .8 / Math.max(1, r.height - innerHeight), .1, .8);
       const raw = clamp(-r.top / Math.max(1, r.height - innerHeight));
       iTarget = clamp(raw / F);
       target = clamp((raw - F) / (1 - F));
@@ -1210,8 +1200,8 @@
       iShown += (iTarget - iShown) * ease;
       if (Math.abs(target - shown) < .0005) shown = target;
       if (Math.abs(iTarget - iShown) < .001) iShown = iTarget;
-      intro(iShown);
-      let a = clamp((iShown - .74) / .24);                  // dots pour out of the bar at the end of the intro
+      intro(iShown, dt);
+      let a = clamp((iShown - .58) / .4);                   // dots pour out of the bar and light the ghost line
       if (a > .99) a = 1;
       const S = stateAt(shown);
       stepItems(dt, S, shown);
@@ -1277,7 +1267,7 @@
 
   const role = $("#role");
   if (role) setTimeout(() => decode(role, 900), 1300);   // after the mesh has mostly assembled
-  onVisible($("#inc-title"), () => decode($("#inc-title")), .6);
+  if (!document.documentElement.classList.contains("replay-on")) onVisible($("#inc-title"), () => decode($("#inc-title")), .6);
 
   $$(".odometer").forEach(el => onVisible(el, () => setOdometer(el, +el.dataset.value, el.dataset.suffix || ""), .6));
 

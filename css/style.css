@@ -266,7 +266,7 @@ a:focus-visible, button:focus-visible {
 .inc-step p { font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.55; max-width: 52ch; }
 
 /* The replay: a short pinned stretch where scroll scrubs the line */
-.replay-on .replay { height: 370vh; position: relative; }   /* 1 screen + 110vh fly-in and expand + 160vh story */
+.replay-on .replay { height: 340vh; position: relative; }   /* 1 screen + 80vh handoff + 160vh story */
 .replay-on .replay-pin {
   position: sticky; top: 0; height: 100vh; min-height: 560px;
   display: flex; flex-direction: column; padding: calc(74px + var(--case-bar-h, 70px) + 26px) 0 24px;   /* clears the top bar and the Siemens bar */
@@ -352,11 +352,14 @@ a:focus-visible, button:focus-visible {
 /* Replay on: the card sits in the pin, expands into a dotted frame, then becomes the bar */
 .replay-on .case-bar {
   position: absolute; z-index: 2; left: 0; right: 0; top: 74px; margin: 0;
-  border: 0; padding: 0; background: transparent; will-change: transform;
+  border: 0; padding: 0; background: transparent;
 }
-.replay-on .case-stats { position: absolute; left: 0; right: 0; top: 100%; padding-top: 14px; margin: 0; padding-left: 218px; will-change: opacity; }
+.replay-on .case-stats { display: none; }          /* already in the Log; the bar stays slim */
+/* Skeleton handoff (recipe 14): placeholders hold the layout, real content crossfades in */
+.replay-on .handoff { opacity: 0; transition: opacity .25s ease; }
+.replay-on .handoff.live { opacity: 1; }
 .replay-on .zoom-canvas { display: block; position: absolute; top: 0; bottom: 0; left: -28px; width: calc(100% + 56px); height: 100%; pointer-events: none; }
-.replay-on .replay-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; will-change: clip-path, opacity; }
+.replay-on .replay-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 .redacted { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .redacted span { color: var(--line-2); margin-right: 10px; letter-spacing: 0; }
@@ -491,7 +494,7 @@ html:not(.js) .screen { margin-top: 0; }
   .spec > div { border-right: 0; border-bottom: 1px solid var(--line); }
   .spec > div:last-child { border-bottom: 0; }
   .stage { padding: 84px 0; }
-  .replay-on .replay { height: 350vh; }   /* 1 screen + 110vh intro + 140vh story */
+  .replay-on .replay { height: 320vh; }   /* 1 screen + 80vh handoff + 140vh story */
   .replay-on .replay-pin { padding: calc(74px + var(--case-bar-h, 90px) + 18px) 0 16px; }
   .replay-head { padding-bottom: 12px; gap: 12px; }
   .replay-head h3 { font-size: 1.5rem; }
@@ -509,7 +512,6 @@ html:not(.js) .screen { margin-top: 0; }
   .case-bar .pill { margin: 0; }
   .case-name { font-size: 1rem; }
   .case-stats { grid-column: 1; }
-  .replay-on .case-stats { padding-left: 0; }
   .log-body .readouts { grid-template-columns: 1fr 1fr 1fr; }
   .log-body .readout { padding: 14px 10px; }
   .log-body .readout figcaption { font-size: 10px; }
