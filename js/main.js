@@ -697,38 +697,376 @@
   }
 
   /* ==========================================================
-     INCIDENT REPLAY — sticky status panel follows the steps
+     INCIDENT REPLAY: the production line, built from the same
+     dot mesh as the hero. As the section scrolls in, dots pour
+     out of the spine and assemble the line; once it pins, scroll
+     scrubs the story. Products flow in real time, but whether
+     stations run, queue or drain comes from the scrubbed
+     position, so scrolling back rewinds the incident.
+
+     Performance: the settled mesh is baked per state (a handful
+     of distinct states), so a settled frame is one blit plus a
+     few dozen moving packets. Dots in motion are batched by colour.
      ========================================================== */
   function incidentReplay() {
-    const panel = $("#incPanel");
+    const root = $("#replay");
+    const canvas = $("#lineCanvas");             // moving things: products, packets, labels
+    const meshCanvas = $("#meshCanvas");         // the dot mesh, redrawn only when the state changes
+    if (!root || !canvas || !meshCanvas || reducedMotion) return;
+    document.documentElement.classList.add("replay-on");
+
     const steps = $$(".inc-step");
-    const phases = $$(".inc-phases li");
-    const stateLabel = $("#incState");
-    const meter = $("#incMeter");
-    if (!panel || !steps.length) return;
-    let current = -1, queued = false;
-    const update = () => {
-      queued = false;
-      const line = innerHeight * .55;
-      let idx = 0;
-      steps.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) idx = i; });
-      if (idx === current) return;
-      current = idx;
-      const s = steps[idx];
-      steps.forEach((el, i) => el.classList.toggle("now", i === idx));
-      phases.forEach((el, i) => { el.classList.toggle("on", i < idx); el.classList.toggle("now", i === idx); });
-      panel.dataset.state = s.dataset.state;
-      if (stateLabel) stateLabel.textContent = s.dataset.label;
-      if (meter) meter.style.transform = `scaleX(${(idx + 1) / steps.length})`;
+    const beats = $$("[data-beat]", root);
+    const status = $("#rpStatus");
+    const stateLabel = $("#rpState");
+    const caption = $("#rpCaption");
+    const meter = $("#rpMeter");
+    const outage = $("#rpOutage");
+
+    // Story beats as fractions of the pinned scroll distance.
+    const B = [0, .18, .38, .58, .78];
+    const T = {
+      build: [.03, .15],          // release travels dev -> database
+      down: [.20, .25],           // test station 1, then 2, go down
+      trace: [.40, .55],          // trace walks from the stalled station to one procedure
+      patch: [.60, .73],          // fix travels dev -> database
+      up: [.80, .85]              // stations come back in order
     };
-    addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    const seg = (p, [a, b]) => clamp((p - a) / (b - a));
+    const C = { line: "rgba(231,234,240,.2)", muted: "#8a93a3", pass: "#3fb27f", ...COLOR };
+
+    let ctx, mctx, dpr = 1, W = 0, H = 0, ox = 0, L, dots = [], links = new Int32Array(0), meshKey = "";
+
+    /* ----- Layout + the dot mesh ----- */
+    function layout() {
+      ({ ctx } = fitCanvas(canvas, 2));
+      ({ ctx: mctx } = fitCanvas(meshCanvas, 1));     // a dot mesh needs no retina, same as the hero
+      dpr = canvas.width / Math.max(1, canvas.clientWidth);
+      const spine = $("#spine");
+      const cr = canvas.getBoundingClientRect();
+      const sr = spine ? spine.getBoundingClientRect() : cr;
+      const pin = root.getBoundingClientRect();          // content column starts where the pin does
+      ox = Math.max(0, pin.left - cr.left);
+      W = canvas.clientWidth - ox; H = canvas.clientHeight;
+      const narrow = W < 560;
+      const s = narrow ? 5 : 7;                            // dot pitch, same as the hero
+      const snap = v => Math.round(v / s) * s;
+      const pad = narrow ? 6 : 20;
+      const lineY = snap(H * (narrow ? .3 : .28));
+      const boxW = snap(narrow ? 50 : 112), boxH = snap(narrow ? 25 : 42);
+      const dbW = snap(Math.min(narrow ? 125 : 252, W * .38)), dbH = snap(Math.min(narrow ? 70 : 112, H * .3));
+      L = {
+        narrow, s, pad, lineY, boxW, boxH,
+        font: narrow ? 9 : 12,
+        spineX: sr.left + sr.width / 2 - cr.left - ox,
+        stations: [
+          { name: "TEST STATION 1", x: snap(W * .24), breaks: true },
+          { name: "TEST STATION 2", x: snap(W * .50), breaks: true },
+          { name: "PACKUP", x: snap(W * .76), breaks: false }
+        ],
+        db: { x: snap(W * .5), y: snap(H * .73), w: dbW, h: dbH },
+        dev: { x: pad + (narrow ? 20 : 36), y: snap(H * .73), w: snap(narrow ? 30 : 42), h: snap(narrow ? 20 : 28) },
+        gap: narrow ? 9 : 15,
+        speed: narrow ? 46 : 70
+      };
+      L.rowH = (L.db.h - 2 * s) / 4;
+      buildMesh();
+      meshKey = "";
+    }
+
+    const linkPts = st => {
+      const { db, lineY, boxH } = L, midY = lineY + (db.y - db.h / 2 - lineY) * .55, lx = db.x + (st.x - db.x) * .35;
+      return [[st.x, lineY + boxH / 2], [st.x, midY], [lx, midY], [lx, db.y - db.h / 2]];
+    };
+    const badRowY = () => L.db.y - L.db.h / 2 + L.s + 2.5 * L.rowH;
+    const tracePts = () => [...linkPts(L.stations[1]), [L.stations[1].x * .35 + L.db.x * .65, badRowY()]];
+    const devPts = () => [[L.dev.x + L.dev.w / 2, L.dev.y], [L.db.x - L.db.w / 2, L.dev.y]];
+
+    function polyLen(pts) { let t = 0; for (let i = 1; i < pts.length; i++) t += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return t; }
+    function at(pts, t) {                                  // point at fraction t along a polyline
+      let d = t * polyLen(pts);
+      for (let i = 1; i < pts.length; i++) {
+        const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        if (d <= l) { const f = l ? d / l : 0; return [lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)]; }
+        d -= l;
+      }
+      return pts[pts.length - 1];
+    }
+
+    // Each dot knows what it belongs to, so state can recolour it.
+    function buildMesh() {
+      const { s } = L;
+      dots = []; const pairs = [];
+      const add = (x, y, g, f = 0) => {
+        const r = Math.random();
+        dots.push({ hx: x, hy: y, g, f, r, sy: y - H * (.25 + Math.random() * .6) });   // upstream on the spine
+        return dots.length - 1;
+      };
+      const rect = (cx, cy, w, h, g) => {
+        const cols = Math.round(w / s), rows = Math.round(h / s), x0 = cx - w / 2, y0 = cy - h / 2, idx = [];
+        for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+          const k = add(x0 + i * s, y0 + j * s, typeof g === "function" ? g(j, rows) : g);
+          idx.push(k);
+          if (i) pairs.push(k - 1, k);
+          if (j) pairs.push(k - cols - 1, k);
+        }
+        return idx;
+      };
+      const line = (pts, g) => {
+        const len = polyLen(pts), n = Math.max(1, Math.round(len / s));
+        let prev = -1;
+        for (let i = 0; i <= n; i++) {
+          const [x, y] = at(pts, i / n);
+          const k = add(x, y, g, i / n);
+          if (prev >= 0) pairs.push(prev, k);
+          prev = k;
+        }
+      };
+      line([[L.pad, L.lineY], [W - L.pad, L.lineY]], "belt");
+      L.stations.forEach((st, k) => { line(linkPts(st), "link" + k); });
+      line(devPts(), "dev");
+      L.stations.forEach((st, k) => rect(st.x, L.lineY, L.boxW, L.boxH, "st" + k));
+      rect(L.dev.x, L.dev.y, L.dev.w, L.dev.h, "dev");
+      rect(L.db.x, L.db.y, L.db.w, L.db.h, (j, rows) => {
+        const yy = L.db.y - L.db.h / 2 + j * s;
+        return Math.abs(yy - badRowY()) <= s / 2 ? "bad" : "db";
+      });
+      links = Int32Array.from(pairs);
+    }
+
+    /* ----- State at a story position ----- */
+    function stateAt(p) {
+      const down = L.stations.map((st, i) => st.breaks && p >= T.down[0] + i * (T.down[1] - T.down[0]) && p < T.up[0] + i * (T.up[1] - T.up[0]));
+      const anyDown = down.some(Boolean);
+      return {
+        down, anyDown,
+        shipped: p >= T.build[1], found: p >= T.trace[1], fixed: p >= T.patch[1],
+        trace: p >= T.trace[0] && p < T.up[0] ? seg(p, T.trace) : 0
+      };
+    }
+    function dotColor(d, S) {
+      const g = d.g;
+      if (g[0] === "s" && g[1] === "t") {
+        const k = +g[2];
+        return S.down[k] ? C.fail : (!L.stations[k].breaks && S.anyDown) ? C.muted : C.text;
+      }
+      if (g.startsWith("link")) {
+        const k = +g[4];
+        if (k === 1 && S.trace && d.f <= S.trace) return C.warn;
+        return S.down[k] ? C.fail : C.muted;
+      }
+      if (g === "bad") return !S.shipped ? C.text : S.fixed ? C.pass : S.found ? C.fail : C.accent;
+      if (g === "dev") return C.text;
+      return C.muted;                                    // belt, db body
+    }
+    const keyOf = S => `${S.down}|${S.anyDown}|${S.shipped}|${S.found}|${S.fixed}|${S.trace ? Math.round(S.trace * 40) : 0}`;
+
+    /* ----- Drawing ----- */
+    const buckets = new Map();
+    function drawMesh(g, S, a) {
+      // a = assembly 0..1; at 1 every dot is home
+      const sz = L.narrow ? 1.6 : 2;
+      for (const d of dots) {
+        const k = easeOut(clamp((a - d.r * .45) / .55));
+        d.k = k;
+        // ride down the spine first, then branch out to the right: a pour, not a scatter
+        d.x = lerp(L.spineX, d.hx, easeInOut(clamp(k * 1.25 - .25)));
+        d.y = lerp(d.sy, d.hy, easeOut(clamp(k * 1.6)));
+      }
+      const linkA = clamp((a - .7) / .3);
+      if (linkA > 0) {
+        g.globalAlpha = linkA;
+        g.strokeStyle = C.line; g.lineWidth = 1;
+        g.beginPath();
+        for (let i = 0; i < links.length; i += 2) { const p = dots[links[i]], q = dots[links[i + 1]]; g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); }
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+      buckets.clear();
+      for (const d of dots) {
+        if (d.k <= 0) continue;
+        const c = d.k < .97 ? C.accent : dotColor(d, S);   // in transit: spine traffic colour
+        let b = buckets.get(c); if (!b) buckets.set(c, b = []);
+        b.push(d);
+      }
+      buckets.forEach((list, c) => {
+        g.fillStyle = c; g.beginPath();
+        for (const d of list) g.rect(d.x - sz / 2, d.y - sz / 2, sz, sz);
+        g.fill();
+      });
+    }
+
+    function label(text, x, y, color, align = "center") { ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(text, x, y); }
+
+    // Products on the belt
+    let items = [], spawnIn = 0;
+    function stepItems(dt, S, p) {
+      const v = L.speed * (p >= T.up[0] ? 1.6 : 1);
+      spawnIn -= dt;
+      if (spawnIn <= 0) {
+        spawnIn = L.gap * 2.6 / L.speed;
+        if (!items.length || items[items.length - 1].x > L.pad + L.gap * 1.2) items.push({ x: L.pad, tested: false });
+      }
+      let limit = Infinity;
+      for (const it of items) {
+        let target = it.x + v * dt;
+        L.stations.forEach((st, k) => {
+          const stop = st.x - L.boxW / 2 - 6;
+          if (S.down[k] && it.x <= stop + .5) target = Math.min(target, stop);
+          if (!st.breaks && it.x > st.x + L.boxW / 2) it.tested = true;
+        });
+        target = Math.min(target, limit - L.gap);
+        it.x = Math.max(it.x, target);
+        limit = it.x;
+      }
+      items = items.filter(it => it.x < W - L.pad);
+    }
+
+    function draw(now, p, a) {
+      const S = stateAt(p);
+      const { db, lineY, boxW, boxH } = L;
+      ctx.setTransform(dpr, 0, 0, dpr, ox * dpr, 0);
+      ctx.clearRect(-ox, 0, W + ox, H);
+
+      // Mesh layer: every frame while assembling, then only when the state changes
+      const key = a >= 1 ? keyOf(S) : "moving";
+      if (key === "moving" || key !== meshKey) {
+        mctx.setTransform(1, 0, 0, 1, ox, 0);
+        mctx.clearRect(-ox, 0, W + ox, H);
+        drawMesh(mctx, S, a);
+        meshKey = key;
+      }
+
+      const show = clamp((a - .85) / .15);                // labels and traffic arrive last
+      if (show <= 0) return;
+      ctx.globalAlpha = show;
+      ctx.font = `500 ${L.font}px "IBM Plex Mono", monospace`;
+      ctx.textBaseline = "middle";
+
+      // Labels
+      label(L.narrow ? "IN" : "LINE IN", L.pad, lineY - boxH / 2 - 14, C.muted, "left");
+      label(L.narrow ? "OUT" : "SHIP", W - L.pad, lineY - boxH / 2 - 14, C.muted, "right");
+      L.stations.forEach((st, k) => {
+        const starved = !st.breaks && S.anyDown;
+        const col = S.down[k] ? C.fail : starved ? C.muted : C.pass;
+        // "TEST STATION 1 · RUN" above the box (two lines on narrow screens): name muted, state in its colour
+        const word = S.down[k] ? "DOWN" : starved ? "IDLE" : "RUN";
+        const blink = !S.down[k] || Math.floor(now / 400) % 2;
+        const y0 = lineY - boxH / 2 - 14;
+        if (L.narrow) {
+          ctx.font = `500 8px "IBM Plex Mono", monospace`;      // long names need room on a phone
+          label(st.name, st.x, y0 - 13, C.muted);
+          ctx.font = `500 ${L.font}px "IBM Plex Mono", monospace`;
+          if (blink) label(word, st.x, y0, col);
+        } else {
+          const head = `${st.name} · `, w1 = ctx.measureText(head).width, w2 = ctx.measureText(word).width;
+          const x0 = st.x - (w1 + w2) / 2;
+          label(head, x0, y0, C.muted, "left");
+          if (blink) label(word, x0 + w1, y0, col, "left");
+        }
+      });
+      label("DEV", L.dev.x, L.dev.y - L.dev.h / 2 - 12, C.text);
+      if (!L.narrow) label("C#/.NET", L.dev.x, L.dev.y + L.dev.h / 2 + 14, C.muted);
+      label(L.narrow ? "SQL · PROCS" : "SQL · STORED PROCEDURES", db.x, db.y + db.h / 2 + 16, C.muted);
+      if (S.shipped && !L.narrow) label(S.fixed ? "v2.1" : "v2", db.x + db.w / 2 + 10, badRowY(), S.fixed ? C.pass : S.found ? C.fail : C.accent, "left");
+
+      // Products: squares riding the belt, green once they pass test
+      const sz = L.narrow ? 6 : 8;
+      for (const it of items) {
+        const inside = L.stations.some(st => Math.abs(it.x - st.x) < boxW / 2 - 2);
+        if (inside) continue;                             // hidden while a station works on it
+        ctx.fillStyle = it.tested ? C.pass : C.text;
+        ctx.fillRect(it.x - sz / 2, lineY - sz / 2, sz, sz);
+      }
+
+      // Queries: running stations talk to the database; failing calls never come back
+      L.stations.forEach((st, k) => {
+        if (!st.breaks && S.anyDown) return;
+        for (let j = 0; j < 2; j++) {
+          const t = ((now / 1000) * .45 + k * .31 + j * .5) % 1;
+          const there = t < .5;
+          if (S.down[k] && !there) continue;
+          const [x, y] = at(linkPts(st), there ? t * 2 : 2 - t * 2);
+          ctx.fillStyle = S.down[k] ? C.fail : C.data;
+          ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+        }
+      });
+
+      // Trace head
+      if (S.trace > 0 && S.trace < 1) {
+        const [x, y] = at(tracePts(), S.trace);
+        ctx.fillStyle = C.warn; ctx.fillRect(x - 3.5, y - 3.5, 7, 7);
+        if (!L.narrow) label("TRACE", x + 12, y, C.warn, "left");
+      }
+      // Release, then the forward fix, travel dev -> database
+      const packet = (t, color, text) => {
+        if (t <= 0 || t >= 1) return;
+        const [x, y] = at(devPts(), easeInOut(t));
+        ctx.fillStyle = color; ctx.fillRect(x - 5, y - 5, 10, 10);
+        label(text, x, y - 16, color);
+      };
+      packet(seg(p, T.build), C.accent, "RELEASE");
+      packet(seg(p, T.patch), C.pass, L.narrow ? "FIX" : "FIX FORWARD");
+      ctx.globalAlpha = 1;
+    }
+
+    /* ----- DOM side: status, beats, caption, outage ----- */
+    let beatNow = -1;
+    const states = steps.map(s => [s.dataset.state, s.dataset.label]);
+    const texts = steps.map(s => $("p", s).textContent);
+    let swapTimer = 0;
+    function setBeat(i) {
+      if (i === beatNow) return;
+      beatNow = i;
+      status.dataset.state = states[i][0];
+      stateLabel.textContent = states[i][1];
+      beats.forEach((b, k) => { b.classList.toggle("on", k < i); b.classList.toggle("now", k === i); });
+      root.style.setProperty("--state", `var(--${states[i][0] === "down" ? "fail" : states[i][0] === "triage" ? "warn" : "pass"})`);
+      caption.classList.add("swap");
+      clearTimeout(swapTimer);
+      swapTimer = setTimeout(() => { caption.textContent = texts[beatNow]; caption.classList.remove("swap"); }, 160);
+    }
+
+    /* ----- Scroll: approach assembles the mesh, the pinned stretch scrubs the story ----- */
+    let target = 0, shown = 0, aTarget = 0, aShown = 0;
+    const measure = () => {
+      const r = root.getBoundingClientRect();
+      target = clamp(-r.top / Math.max(1, r.height - innerHeight));
+      aTarget = clamp(1 - r.top / (innerHeight * .75));
+      if (aTarget > .99) aTarget = 1;                  // sub-pixel scroll offsets must still count as settled
+    };
+    addEventListener("scroll", measure, { passive: true });
+    addEventListener("resize", () => { layout(); measure(); });
+    beats.forEach(b => b.addEventListener("click", () => {
+      const r = root.getBoundingClientRect();
+      scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (B[+b.dataset.beat] + .02), behavior: "smooth" });
+    }));
+
+    layout(); measure(); shown = target; aShown = aTarget;
+    { const S = stateAt(0); for (let i = 0; i < 400; i++) stepItems(1 / 30, S, 0); }   // line already running
+    caption.textContent = texts[0];
+
+    loopWhileVisible(root, (dt, now) => {
+      const ease = Math.min(1, dt * 9);
+      shown += (target - shown) * ease;
+      aShown += (aTarget - aShown) * ease;
+      if (Math.abs(target - shown) < .0005) shown = target;
+      if (Math.abs(aTarget - aShown) < .002) aShown = aTarget;
+      const S = stateAt(shown);
+      stepItems(dt, S, shown);
+      draw(now, shown, aShown);
+      let b = 0; B.forEach((v, i) => { if (shown >= v) b = i; });
+      setBeat(b);
+      meter.style.transform = `scaleX(${shown})`;
+      const out = clamp((shown - T.down[0]) / (T.up[1] - T.down[0]));
+      outage.textContent = shown < T.down[0] ? "0 MIN" : shown >= T.up[1] ? "< 1 H" : `${Math.round(out * 55)} MIN`;
+    });
   }
 
   /* ---------- Wire up ---------- */
   heroNetwork();
+  incidentReplay();                                  // before the spine measures the page
   spineFlow();
-  incidentReplay();
 
   const role = $("#role");
   if (role) setTimeout(() => decode(role, 900), 1300);   // after the mesh has mostly assembled
@@ -748,4 +1086,4 @@
     testify.classList.add("is-building");            // hold the blocks back until the build runs
     onVisible(testify, () => agentBuild(testify), .35);
   }
-})();
+})();

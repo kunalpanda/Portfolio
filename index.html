@@ -116,18 +116,37 @@
       </header>
 
       <article class="incident" aria-labelledby="inc-title">
-        <div class="inc-panel" id="incPanel" data-state="ok">
-          <p class="mono inc-id">INC-001 · SEV-1</p>
-          <h3 id="inc-title" class="decode">Forward fix under load</h3>
-          <div class="inc-lamp mono">
-            <i class="lamp lamp-big" aria-hidden="true"></i>
-            <span><small>LINE STATUS</small><b id="incState">NOMINAL</b></span>
+        <div class="replay" id="replay">
+          <div class="replay-pin">
+            <div class="replay-head">
+              <div>
+                <p class="mono inc-id">INC-001 · SEV-1</p>
+                <h3 id="inc-title" class="decode">Forward fix under load</h3>
+              </div>
+              <div class="replay-status mono" id="rpStatus" data-state="ok">
+                <i class="lamp lamp-big" aria-hidden="true"></i>
+                <span><small>LINE STATUS</small><b id="rpState">RESTORED</b></span>
+              </div>
+            </div>
+            <div class="replay-foot" aria-hidden="true">
+              <div class="replay-caption">
+                <p id="rpCaption"></p>
+                <p class="mono replay-outage">OUTAGE <b id="rpOutage">0 MIN</b> · ROLLBACKS <b>0</b></p>
+              </div>
+              <ol class="replay-beats mono">
+                <li><button type="button" tabindex="-1" data-beat="0">01<span> DEPLOY</span></button></li>
+                <li><button type="button" tabindex="-1" data-beat="1">02<span> FAULT</span></button></li>
+                <li><button type="button" tabindex="-1" data-beat="2">03<span> DIAGNOSE</span></button></li>
+                <li><button type="button" tabindex="-1" data-beat="3">04<span> PATCH</span></button></li>
+                <li><button type="button" tabindex="-1" data-beat="4">05<span> RESTORED</span></button></li>
+              </ol>
+              <div class="replay-meter"><span id="rpMeter"></span></div>
+            </div>
+            <div class="replay-canvas" aria-hidden="true">
+              <canvas id="meshCanvas"></canvas>
+              <canvas id="lineCanvas"></canvas>
+            </div>
           </div>
-          <ol class="inc-phases mono" aria-hidden="true">
-            <li>DEPLOY</li><li>FAULT</li><li>DIAGNOSE</li><li>PATCH</li><li>RESTORED</li>
-          </ol>
-          <div class="inc-meter" aria-hidden="true"><span id="incMeter"></span></div>
-          <p class="inc-outcome mono">OUTAGE &lt; 1 H · ROLLBACKS 0</p>
         </div>
 
         <ol class="inc-steps">

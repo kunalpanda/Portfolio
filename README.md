@@ -28,7 +28,7 @@ Adapted from the creative-frontend skill's `references/animations.md`:
 - **Text decode (12):** the role line and the incident title.
 - **Number odometer (13):** status readouts.
 - **Clip-path reveal (10):** section headings, triggered when traffic on the spine reaches them.
-- **Incident replay:** a sticky status panel that steps from nominal to line down to restored.
+- **Incident replay (line replay):** the production line (test station 1, test station 2, packup) over a SQL database, built from the same dot mesh as the hero. As the section scrolls in, dots pour out of the spine in its accent colour and assemble the line. Then the section pins for about 1.6 screens and scroll scrubs the story, with the caption above the animation: release ships, two stations go down and products queue, a trace walks back to one stored procedure, the fix ships forward, and the queue drains. Each wheel notch moves the story about 7%. The mesh sits on its own 1x canvas and redraws only when the line's state changes. With reduced motion or no JavaScript, the five steps show as a plain list.
 - **Switch port panel:** the seven projects are ports on a network switch. Picking a port (click, arrow keys, or prev/next, which wrap around) blinks its LED, runs a patch cable to the screen and wipes the project in with a clip-path. Without JavaScript the projects are a plain list.
 - **Scroll:** the hero is not pinned, so every wheel notch moves the page; the mesh breaks apart as the hero leaves the screen.
 - **Agentic build (5):** the Testify card assembles itself.
