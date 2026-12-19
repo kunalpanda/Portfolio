@@ -28,9 +28,8 @@
   <header class="bar">
     <a class="mark mono" href="#top" aria-label="Kunal Pandya, back to top">KP<span>/01</span></a>
     <nav aria-label="Sections">
-      <a href="#status">Status</a>
-      <a href="#reports">Field reports</a>
       <a href="#log">Log</a>
+      <a href="#reports">Field reports</a>
       <a href="#builds">Builds</a>
       <a href="#signoff" class="bar-cta">Contact</a>
     </nav>
@@ -77,142 +76,44 @@
       <div class="spine-packets" id="spinePackets"></div>
     </div>
 
-    <!-- 01 — STATUS -->
-    <section class="stage" id="status">
-      <header class="stage-head">
-        <span class="port" aria-hidden="true"></span>
-        <span class="stage-tag mono">01 · STATUS</span>
-        <div class="clip"><h2>Status readout</h2></div>
-        <p class="stage-sub">Measured results, nothing rounded up.</p>
-      </header>
-      <div class="readouts">
-        <figure class="readout">
-          <strong><span class="odometer" data-value="18">18</span></strong>
-          <figcaption class="mono"><b>OPEN DEPENDENCY VULNERABILITIES</b>Down from 160 on a legacy ML project, in one week</figcaption>
-        </figure>
-        <figure class="readout">
-          <strong class="ok"><span class="odometer" data-value="0">0</span></strong>
-          <figcaption class="mono"><b>ROLLBACKS</b>Production outage fixed forward in under an hour</figcaption>
-        </figure>
-        <figure class="readout">
-          <strong><span class="odometer" data-value="3" data-suffix="/3">3/3</span></strong>
-          <figcaption class="mono"><b>TEST ENGINEERING SUBTEAMS</b>QA, automation and production</figcaption>
-        </figure>
-        <figure class="readout">
-          <strong><span class="odometer" data-value="93" data-suffix="%">93%</span></strong>
-          <figcaption class="mono"><b>AI TEST-FIX ACCURACY</b>Up from 65% on Testify, my capstone</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 02 — FIELD REPORTS -->
-    <section class="stage" id="reports">
-      <header class="stage-head">
-        <span class="port" aria-hidden="true"></span>
-        <span class="stage-tag mono">02 · FIELD REPORTS</span>
-        <div class="clip"><h2>Field reports</h2></div>
-        <p class="stage-sub">Two reports from the production floor. Scroll to replay the incident.</p>
-      </header>
-
-      <article class="incident" aria-labelledby="inc-title">
-        <div class="replay" id="replay">
-          <div class="replay-pin">
-            <div class="replay-head">
-              <div>
-                <p class="mono inc-id">INC-001 · SEV-1</p>
-                <h3 id="inc-title" class="decode">Forward fix under load</h3>
-              </div>
-              <div class="replay-status mono" id="rpStatus" data-state="ok">
-                <i class="lamp lamp-big" aria-hidden="true"></i>
-                <span><small>LINE STATUS</small><b id="rpState">RESTORED</b></span>
-              </div>
-            </div>
-            <div class="replay-foot" aria-hidden="true">
-              <div class="replay-caption">
-                <p id="rpCaption"></p>
-                <p class="mono replay-outage">OUTAGE <b id="rpOutage">0 MIN</b> · ROLLBACKS <b>0</b></p>
-              </div>
-              <ol class="replay-beats mono">
-                <li><button type="button" tabindex="-1" data-beat="0">01<span> DEPLOY</span></button></li>
-                <li><button type="button" tabindex="-1" data-beat="1">02<span> FAULT</span></button></li>
-                <li><button type="button" tabindex="-1" data-beat="2">03<span> DIAGNOSE</span></button></li>
-                <li><button type="button" tabindex="-1" data-beat="3">04<span> PATCH</span></button></li>
-                <li><button type="button" tabindex="-1" data-beat="4">05<span> RESTORED</span></button></li>
-              </ol>
-              <div class="replay-meter"><span id="rpMeter"></span></div>
-            </div>
-            <div class="replay-canvas" aria-hidden="true">
-              <canvas id="meshCanvas"></canvas>
-              <canvas id="lineCanvas"></canvas>
-            </div>
-          </div>
-        </div>
-
-        <ol class="inc-steps">
-          <li class="inc-step" data-state="ok" data-label="NOMINAL">
-            <span class="mono step-tag">01 · DEPLOY</span>
-            <p>A release I wrote ships to production.</p>
-          </li>
-          <li class="inc-step" data-state="down" data-label="LINE DOWN">
-            <span class="mono step-tag">02 · FAULT</span>
-            <p>Part of the production line stops. The release had exposed a database bug that only shows up with real products on the line, so no test environment could have caught it.</p>
-          </li>
-          <li class="inc-step" data-state="triage" data-label="TRIAGE">
-            <span class="mono step-tag">03 · DIAGNOSE</span>
-            <p>I spent my lunch break tracing the failure live against production behaviour and isolated it to the database path.</p>
-          </li>
-          <li class="inc-step" data-state="triage" data-label="PATCHING">
-            <span class="mono step-tag">04 · PATCH</span>
-            <p>Instead of rolling back and losing the release, I wrote the fix and deployed it forward, in real time.</p>
-          </li>
-          <li class="inc-step" data-state="ok" data-label="RESTORED">
-            <span class="mono step-tag">05 · RESTORED</span>
-            <p>The line is back within the hour, with zero rollbacks. My code, my incident, my fix.</p>
-          </li>
-        </ol>
-      </article>
-
-      <article class="change" aria-labelledby="chg-title">
-        <div class="change-head">
-          <p class="mono inc-id">CHG-001 · SECURITY</p>
-          <span class="tag mono">1 WEEK</span>
-        </div>
-        <h3 id="chg-title">Legacy ML project: dependency remediation</h3>
-        <div class="vuln" id="vuln" role="img" aria-label="Known dependency vulnerabilities reduced from 160 to 18">
-          <div class="vuln-row mono"><span>BEFORE</span><i class="vbar vbar-before"></i><b>160</b></div>
-          <div class="vuln-row mono"><span>AFTER</span><i class="vbar vbar-after"></i><b>18</b></div>
-        </div>
-        <ul class="asserts mono">
-          <li><b>PASS</b><span>Inherited an unfamiliar legacy ML codebase and used AI to map its current behaviour</span></li>
-          <li><b>PASS</b><span>Picked each upgrade version by comparing output behaviour, so the transition was seamless</span></li>
-          <li><b>PASS</b><span>The 18 left have no upstream patch; documented mitigations to justify the risk acceptance</span></li>
-        </ul>
-      </article>
-    </section>
-
-    <!-- 03 — LOG -->
+    <!-- 01 — LOG -->
     <section class="stage" id="log">
       <header class="stage-head">
         <span class="port" aria-hidden="true"></span>
-        <span class="stage-tag mono">03 · STATION LOG</span>
+        <span class="stage-tag mono">01 · STATION LOG</span>
         <div class="clip"><h2>Station log</h2></div>
         <p class="stage-sub">Every station I've run, newest first.</p>
       </header>
 
       <div class="log">
-        <article class="log-entry live" data-node="SIEMENS RUGGEDCOM" data-node-tag="NOW">
+        <article class="log-entry live" id="siemens" data-node="SIEMENS RUGGEDCOM" data-node-tag="NOW">
           <div class="log-id mono">
             <span class="pill pill-live"><i class="lamp"></i>ACTIVE</span>
             <time>2026.10 – NOW</time>
           </div>
           <div class="log-body">
             <h3>Siemens RUGGEDCOM <span class="log-role">Software Developer · Test Engineering</span></h3>
+            <div class="readouts">
+              <figure class="readout">
+                <strong><span class="odometer" data-value="18">18</span></strong>
+                <figcaption class="mono"><b>OPEN DEPENDENCY VULNERABILITIES</b>Down from 160 on a legacy ML project, in one week</figcaption>
+              </figure>
+              <figure class="readout">
+                <strong class="ok"><span class="odometer" data-value="0">0</span></strong>
+                <figcaption class="mono"><b>ROLLBACKS</b>Production outage fixed forward in under an hour</figcaption>
+              </figure>
+              <figure class="readout">
+                <strong><span class="odometer" data-value="3" data-suffix="/3">3/3</span></strong>
+                <figcaption class="mono"><b>TEST ENGINEERING SUBTEAMS</b>QA, automation and production</figcaption>
+              </figure>
+            </div>
             <ul>
               <li>Production support for a manufacturing facility building rugged networking equipment, from unexpected errors to emergency software fixes.</li>
               <li>Work with the cybersecurity team to resolve SonarQube code-scan findings and upgrade vulnerable dependencies flagged by Mend.io.</li>
               <li>On all three test engineering subteams (QA, automation and production), building tooling for test and floor tasks like picking and kitting.</li>
               <li>C# / .NET applications on SQL databases with stored procedures (SSMS).</li>
             </ul>
+            <a class="case-link mono" href="#reports">Field reports from this role ↓</a>
           </div>
         </article>
 
@@ -271,11 +172,112 @@
       </div>
     </section>
 
-    <!-- 04 — BUILDS -->
+    <!-- 02 — FIELD REPORTS: from the current role, after the full Log -->
+    <section class="stage" id="reports">
+      <header class="stage-head">
+        <span class="port" aria-hidden="true"></span>
+        <span class="stage-tag mono">02 · FIELD REPORTS</span>
+        <div class="clip"><h2>Field reports</h2></div>
+        <p class="stage-sub">Two reports from my current role at Siemens RUGGEDCOM. Scroll to replay the incident.</p>
+      </header>
+
+      <article class="incident" aria-labelledby="inc-title">
+        <div class="replay" id="replay">
+          <div class="replay-pin">
+            <!-- The Siemens card from the Log, expanding into the frame around the replay. Decorative copy. -->
+            <canvas class="zoom-canvas" id="zoomCanvas" aria-hidden="true"></canvas>
+            <div class="case-bar" id="caseBar" aria-hidden="true">
+              <div class="log-id mono">
+                <span class="pill pill-live"><i class="lamp"></i>ACTIVE</span>
+                <time>2026.10 – NOW</time>
+              </div>
+              <p class="case-name">Siemens RUGGEDCOM <span class="log-role">Software Developer · Test Engineering</span></p>
+              <div class="case-stats mono">
+                <span><b>160 → 18</b>VULNERABILITIES</span>
+                <span><b class="ok">0</b>ROLLBACKS</span>
+                <span><b>3/3</b>SUBTEAMS</span>
+              </div>
+            </div>
+            <div class="replay-stage" id="replayStage">
+              <div class="replay-head">
+                <div>
+                  <p class="mono inc-id">INC-001 · SEV-1</p>
+                  <h3 id="inc-title" class="decode">Forward fix under load</h3>
+                </div>
+                <div class="replay-status mono" id="rpStatus" data-state="ok">
+                  <i class="lamp lamp-big" aria-hidden="true"></i>
+                  <span><small>LINE STATUS</small><b id="rpState">RESTORED</b></span>
+                </div>
+              </div>
+              <div class="replay-foot" aria-hidden="true">
+                <div class="replay-caption">
+                  <p id="rpCaption"></p>
+                  <p class="mono replay-outage">OUTAGE <b id="rpOutage">0 MIN</b> · ROLLBACKS <b>0</b></p>
+                </div>
+                <ol class="replay-beats mono">
+                  <li><button type="button" tabindex="-1" data-beat="0">01<span> DEPLOY</span></button></li>
+                  <li><button type="button" tabindex="-1" data-beat="1">02<span> FAULT</span></button></li>
+                  <li><button type="button" tabindex="-1" data-beat="2">03<span> DIAGNOSE</span></button></li>
+                  <li><button type="button" tabindex="-1" data-beat="3">04<span> PATCH</span></button></li>
+                  <li><button type="button" tabindex="-1" data-beat="4">05<span> RESTORED</span></button></li>
+                </ol>
+                <div class="replay-meter"><span id="rpMeter"></span></div>
+              </div>
+              <div class="replay-canvas" aria-hidden="true">
+                <canvas id="meshCanvas"></canvas>
+                <canvas id="lineCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ol class="inc-steps">
+          <li class="inc-step" data-state="ok" data-label="NOMINAL">
+            <span class="mono step-tag">01 · DEPLOY</span>
+            <p>A release I wrote ships to production.</p>
+          </li>
+          <li class="inc-step" data-state="down" data-label="LINE DOWN">
+            <span class="mono step-tag">02 · FAULT</span>
+            <p>Part of the production line stops. The release had exposed a database bug that only shows up with real products on the line, so no test environment could have caught it.</p>
+          </li>
+          <li class="inc-step" data-state="triage" data-label="TRIAGE">
+            <span class="mono step-tag">03 · DIAGNOSE</span>
+            <p>I spent my lunch break tracing the failure live against production behaviour and isolated it to the database path.</p>
+          </li>
+          <li class="inc-step" data-state="triage" data-label="PATCHING">
+            <span class="mono step-tag">04 · PATCH</span>
+            <p>Instead of rolling back and losing the release, I wrote the fix and deployed it forward, in real time.</p>
+          </li>
+          <li class="inc-step" data-state="ok" data-label="RESTORED">
+            <span class="mono step-tag">05 · RESTORED</span>
+            <p>The line is back within the hour, with zero rollbacks. My code, my incident, my fix.</p>
+          </li>
+        </ol>
+      </article>
+
+      <article class="change" aria-labelledby="chg-title">
+        <div class="change-head">
+          <p class="mono inc-id">CHG-001 · SECURITY</p>
+          <span class="tag mono">1 WEEK</span>
+        </div>
+        <h3 id="chg-title">Legacy ML project: dependency remediation</h3>
+        <div class="vuln" id="vuln" role="img" aria-label="Known dependency vulnerabilities reduced from 160 to 18">
+          <div class="vuln-row mono"><span>BEFORE</span><i class="vbar vbar-before"></i><b>160</b></div>
+          <div class="vuln-row mono"><span>AFTER</span><i class="vbar vbar-after"></i><b>18</b></div>
+        </div>
+        <ul class="asserts mono">
+          <li><b>PASS</b><span>Inherited an unfamiliar legacy ML codebase and used AI to map its current behaviour</span></li>
+          <li><b>PASS</b><span>Picked each upgrade version by comparing output behaviour, so the transition was seamless</span></li>
+          <li><b>PASS</b><span>The 18 left have no upstream patch; documented mitigations to justify the risk acceptance</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 03 — BUILDS -->
     <section class="stage" id="builds">
       <header class="stage-head">
         <span class="port" aria-hidden="true"></span>
-        <span class="stage-tag mono">04 · BUILDS</span>
+        <span class="stage-tag mono">03 · BUILDS</span>
         <div class="clip"><h2>Builds under test</h2></div>
         <p class="stage-sub">Seven builds on one switch. Pick a port, or use the arrow keys.</p>
       </header>
@@ -404,11 +406,11 @@
       </div>
     </section>
 
-    <!-- 05 — TOOLCHAIN (with education) -->
+    <!-- 04 — TOOLCHAIN (with education) -->
     <section class="stage" id="toolchain">
       <header class="stage-head">
         <span class="port" aria-hidden="true"></span>
-        <span class="stage-tag mono">05 · TOOLCHAIN</span>
+        <span class="stage-tag mono">04 · TOOLCHAIN</span>
         <div class="clip"><h2>Toolchain</h2></div>
         <p class="stage-sub">Equipment in active service, and where it was calibrated.</p>
       </header>
@@ -451,11 +453,11 @@
       </div>
     </section>
 
-    <!-- 06 — CONNECT -->
+    <!-- 05 — CONNECT -->
     <section class="stage signoff" id="signoff">
       <header class="stage-head">
         <span class="port" aria-hidden="true"></span>
-        <span class="stage-tag mono">06 · CONNECT</span>
+        <span class="stage-tag mono">05 · CONNECT</span>
         <div class="clip"><h2>Open a connection</h2></div>
       </header>
       <div class="signoff-body">

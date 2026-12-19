@@ -264,10 +264,10 @@ a:focus-visible, button:focus-visible {
 .inc-step p { font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.55; max-width: 52ch; }
 
 /* The replay: a short pinned stretch where scroll scrubs the line */
-.replay-on .replay { height: 260vh; position: relative; }
+.replay-on .replay { height: 370vh; position: relative; }   /* 1 screen + 110vh fly-in and expand + 160vh story */
 .replay-on .replay-pin {
   position: sticky; top: 0; height: 100vh; min-height: 560px;
-  display: flex; flex-direction: column; padding: 76px 0 24px;
+  display: flex; flex-direction: column; padding: calc(74px + var(--case-bar-h, 70px) + 26px) 0 24px;   /* clears the top bar and the Siemens bar */
 }
 .replay-on .replay-canvas {
   display: block; flex: 1; min-height: 0; margin-top: 8px;
@@ -328,6 +328,33 @@ a:focus-visible, button:focus-visible {
 .log-body ul { list-style: none; display: grid; gap: 9px; }
 .log-body li { color: var(--muted); font-size: 15px; padding-left: 20px; position: relative; }
 .log-body li::before { content: "—"; position: absolute; left: 0; color: var(--line-2); }
+/* Siemens: stats line inside the Log entry, and a link down to its field reports */
+.log-body .readouts { grid-template-columns: repeat(3, 1fr); margin: 4px 0 20px; }
+.log-body .readout { padding: 18px 16px; }
+.log-body .readout strong { font-size: clamp(2rem, 3.6vw, 2.8rem); margin-bottom: 10px; }
+.log-body .readout figcaption { font-size: 11px; }
+.case-link { display: inline-block; margin-top: 16px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+.case-link:hover { color: var(--text); }
+
+/* The same card, copied into the replay. Without the replay it reads as a plain header. */
+.case-bar { display: grid; grid-template-columns: 190px 1fr; gap: 0 28px; align-items: center; padding: 16px 0; margin-bottom: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.case-bar .pill { margin-bottom: 6px; }
+.case-name { font-size: 1.15rem; font-weight: 600; }
+.case-name .log-role { margin-top: 3px; }
+.case-stats { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 12px; font-size: 11px; letter-spacing: .14em; color: var(--muted); }
+.case-stats b { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0; color: var(--text); margin-right: 8px; font-weight: 800; }
+.case-stats b.ok { color: var(--pass); }
+.zoom-canvas { display: none; }
+
+/* Replay on: the card sits in the pin, expands into a dotted frame, then becomes the bar */
+.replay-on .case-bar {
+  position: absolute; z-index: 2; left: 0; right: 0; top: 74px; margin: 0;
+  border: 0; padding: 0; background: transparent; will-change: transform;
+}
+.replay-on .case-stats { position: absolute; left: 0; right: 0; top: 100%; padding-top: 14px; margin: 0; padding-left: 218px; will-change: opacity; }
+.replay-on .zoom-canvas { display: block; position: absolute; top: 0; bottom: 0; left: -28px; width: calc(100% + 56px); height: 100%; pointer-events: none; }
+.replay-on .replay-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; will-change: clip-path, opacity; }
+
 .redacted { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .redacted span { color: var(--line-2); margin-right: 10px; letter-spacing: 0; }
 
@@ -461,8 +488,8 @@ html:not(.js) .screen { margin-top: 0; }
   .spec > div { border-right: 0; border-bottom: 1px solid var(--line); }
   .spec > div:last-child { border-bottom: 0; }
   .stage { padding: 84px 0; }
-  .replay-on .replay { height: 240vh; }
-  .replay-on .replay-pin { padding: 68px 0 16px; }
+  .replay-on .replay { height: 350vh; }   /* 1 screen + 110vh intro + 140vh story */
+  .replay-on .replay-pin { padding: calc(74px + var(--case-bar-h, 90px) + 18px) 0 16px; }
   .replay-head { padding-bottom: 12px; gap: 12px; }
   .replay-head h3 { font-size: 1.5rem; }
   .replay-status { min-width: 0; padding: 8px 12px; }
@@ -474,6 +501,15 @@ html:not(.js) .screen { margin-top: 0; }
   .replay-caption { flex-direction: column; gap: 6px; min-height: 7.2em; }
   .replay-caption p:first-child { font-size: .95rem; }
   .log-entry { grid-template-columns: 1fr; gap: 12px; }
+  .case-bar { grid-template-columns: 1fr; gap: 6px; }
+  .case-bar .log-id { display: flex; gap: 12px; align-items: center; }
+  .case-bar .pill { margin: 0; }
+  .case-name { font-size: 1rem; }
+  .case-stats { grid-column: 1; }
+  .replay-on .case-stats { padding-left: 0; }
+  .log-body .readouts { grid-template-columns: 1fr 1fr 1fr; }
+  .log-body .readout { padding: 14px 10px; }
+  .log-body .readout figcaption { font-size: 10px; }
   .cert-fields { grid-template-columns: 1fr; }
   .tool-row { grid-template-columns: 1fr; }
   .tool-row h3 { border-right: 0; border-bottom: 1px solid var(--line); }

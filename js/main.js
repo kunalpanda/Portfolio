@@ -761,7 +761,7 @@
     const root = $("#replay");
     const canvas = $("#lineCanvas");             // moving things: products, packets, labels
     const meshCanvas = $("#meshCanvas");         // the dot mesh, redrawn only when the state changes
-    if (!root || !canvas || !meshCanvas || reducedMotion) return;
+    if (!root || !canvas || !meshCanvas || !$("#caseBar") || !$("#replayStage") || !$("#zoomCanvas") || reducedMotion) return;
     document.documentElement.classList.add("replay-on");
 
     const steps = $$(".inc-step");
@@ -771,6 +771,11 @@
     const caption = $("#rpCaption");
     const meter = $("#rpMeter");
     const outage = $("#rpOutage");
+    const bar = $("#caseBar");
+
+    // The pinned replay clears the top bar plus the pinned Siemens bar
+    const setBarH = () => { if (bar) document.documentElement.style.setProperty("--case-bar-h", `${bar.offsetHeight}px`); };
+    setBarH();
 
     // Story beats as fractions of the pinned scroll distance.
     const B = [0, .18, .38, .58, .78];
@@ -848,7 +853,7 @@
       dots = []; const pairs = [];
       const add = (x, y, g, f = 0) => {
         const r = Math.random();
-        dots.push({ hx: x, hy: y, g, f, r, sy: y - H * (.25 + Math.random() * .6) });   // upstream on the spine
+        dots.push({ hx: x, hy: y, g, f, r, u: Math.random() });   // u: where along the Siemens bar it leaves from
         return dots.length - 1;
       };
       const rect = (cx, cy, w, h, g) => {
@@ -915,12 +920,17 @@
     function drawMesh(g, S, a) {
       // a = assembly 0..1; at 1 every dot is home
       const sz = L.narrow ? 1.6 : 2;
+      // The dots pour out of the Siemens bar above: the role becomes the incident
+      let x0 = L.spineX, x1 = L.spineX, y0 = -20;
+      if (a < 1 && bar) {
+        const b = bar.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+        x0 = b.left - c.left - ox; x1 = b.right - c.left - ox; y0 = b.bottom - c.top;
+      }
       for (const d of dots) {
         const k = easeOut(clamp((a - d.r * .45) / .55));
         d.k = k;
-        // ride down the spine first, then branch out to the right: a pour, not a scatter
-        d.x = lerp(L.spineX, d.hx, easeInOut(clamp(k * 1.25 - .25)));
-        d.y = lerp(d.sy, d.hy, easeOut(clamp(k * 1.6)));
+        d.x = lerp(lerp(x0, x1, d.u), d.hx, easeInOut(k));
+        d.y = lerp(y0, d.hy, easeOut(clamp(k * 1.3)));
       }
       const linkA = clamp((a - .7) / .3);
       if (linkA > 0) {
@@ -1076,34 +1086,130 @@
       swapTimer = setTimeout(() => { caption.textContent = texts[beatNow]; caption.classList.remove("swap"); }, 160);
     }
 
-    /* ----- Scroll: approach assembles the mesh, the pinned stretch scrubs the story ----- */
-    let target = 0, shown = 0, aTarget = 0, aShown = 0;
+    /* ----- The expand: the Siemens card from the Log opens into the frame around the replay -----
+       The pinned stretch has two parts: a short intro (the card expands, its header becomes the
+       bar, the replay reveals, dots pour out of the bar), then the story itself. */
+    const pinEl = $(".replay-pin", root);
+    const stage = $("#replayStage");
+    const zoom = $("#zoomCanvas");
+    const stats = bar ? $(".case-stats", bar) : null;
+    let F = 110 / 270;                                      // intro share of the pinned scroll: 110vh of it (set in measure)
+    let zctx, ZW = 0, ZH = 0, zx = 28, colW = 0, barH = 0, statsH = 0, lastI = -1;
+    function zoomLayout() {
+      ({ ctx: zctx, w: ZW, h: ZH } = fitCanvas(zoom, 1));
+      zx = pinEl.getBoundingClientRect().left - zoom.getBoundingClientRect().left;
+      colW = pinEl.clientWidth;
+      barH = bar.offsetHeight; statsH = stats ? stats.offsetHeight : 0;
+      lastI = -1;
+    }
+    const BAR_TOP = 74;                                     // matches .replay-on .case-bar { top }
+    function dotRect(x0, y0, x1, y1, alpha) {               // a frame made of mesh dots
+      const s = 7;
+      zctx.globalAlpha = alpha;
+      zctx.beginPath();
+      const nx = Math.max(1, Math.round((x1 - x0) / s)), ny = Math.max(1, Math.round((y1 - y0) / s));
+      for (let i = 0; i <= nx; i++) { const x = lerp(x0, x1, i / nx); zctx.rect(x - 1, y0 - 1, 2, 2); zctx.rect(x - 1, y1 - 1, 2, 2); }
+      for (let j = 1; j < ny; j++) { const y = lerp(y0, y1, j / ny); zctx.rect(x0 - 1, y - 1, 2, 2); zctx.rect(x1 - 1, y - 1, 2, 2); }
+      zctx.fill();
+    }
+    function brackets(x0, y0, x1, y1) {                     // accent corners lead the expansion
+      const arm = 4, s = 7;
+      zctx.globalAlpha = 1;
+      zctx.fillStyle = COLOR.accent;
+      zctx.beginPath();
+      for (const [cx, cy, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+        for (let k = 0; k <= arm; k++) { zctx.rect(cx + dx * k * s - 1.5, cy - 1.5, 3, 3); zctx.rect(cx - 1.5, cy + dy * k * s - 1.5, 3, 3); }
+      }
+      zctx.fill();
+    }
+    function intro(i) {
+      // 1. fly: the card comes down from the Log above, trailing dots
+      // 2. expand: it lands, its frame opens to fill the screen, the card rises into the bar
+      // 3. reveal: the stats fade, the replay is revealed top to bottom
+      const H = pinEl.clientHeight;
+      const cardH = barH + statsH;
+      const centerTop = (H - cardH) / 2;
+      const f = easeOut(clamp(i / .24));                    // flight
+      const e = easeInOut(clamp((i - .26) / .4));           // card -> frame
+      const flyTop = lerp(-cardH - 90, centerTop, f);
+      const barTop = lerp(flyTop, BAR_TOP, e);
+      bar.style.transform = `translateY(${(barTop - BAR_TOP).toFixed(1)}px)`;
+      bar.style.opacity = String(clamp(i / .03));
+      if (stats) stats.style.opacity = String(1 - clamp((i - .42) / .14));
+      const r = easeOut(clamp((i - .6) / .24));             // the replay is revealed top to bottom
+      stage.style.opacity = r > 0 ? "1" : "0";
+      stage.style.clipPath = r < 1 ? `inset(0 0 ${((1 - r) * 100).toFixed(2)}% 0)` : "none";
+
+      if (Math.abs(i - lastI) < 1e-4) return;              // the canvas only redraws when it moves
+      lastI = i;
+      zctx.clearRect(0, 0, ZW, ZH);
+      if (i <= 0) return;
+      const cx0 = zx - 18, cx1 = zx + colW + 18;
+
+      // flight trail: dots streaming back up toward the Log, thinning out
+      if (f < 1) {
+        const s = 7, tail = Math.min(barTop - 14, H * .6 * (1 - f) + 120);
+        zctx.fillStyle = COLOR.accent;
+        for (const x of [cx0, cx1]) {
+          for (let d = 0; d < tail; d += s) {
+            const y = barTop - 14 - d;
+            if (y < 0) break;
+            zctx.globalAlpha = .9 * (1 - d / tail);
+            zctx.fillRect(x - 1, y - 1, 2, 2);
+          }
+        }
+      }
+
+      const pad = lerp(18, 0, e);
+      const x0 = lerp(cx0, 8, e), x1 = lerp(cx1, ZW - 8, e);
+      const y0 = lerp(barTop - pad - 14, 64, e), y1 = lerp(barTop + cardH + 18, H - 8, e);
+      zctx.fillStyle = COLOR.text;
+      dotRect(x0, y0, x1, y1, .32 * clamp((f - .6) / .4 + e));   // the frame settles in as it lands
+      if (e > .6) dotRect(x0, BAR_TOP + barH + 8, x1, BAR_TOP + barH + 8, .2 * clamp((e - .6) / .4));
+      if (r > 0 && r < 1) {
+        const top = stage.getBoundingClientRect().top - zoom.getBoundingClientRect().top;
+        const y = top + stage.clientHeight * r;
+        zctx.fillStyle = COLOR.accent;
+        dotRect(x0, y, x1, y, .9);
+        zctx.fillStyle = COLOR.text;
+      }
+      brackets(x0, y0, x1, y1);
+      zctx.globalAlpha = 1;
+    }
+
+    /* ----- Scroll: intro, then the pinned story ----- */
+    let target = 0, shown = 0, iTarget = 0, iShown = 0;
     const measure = () => {
       const r = root.getBoundingClientRect();
-      target = clamp(-r.top / Math.max(1, r.height - innerHeight));
-      aTarget = clamp(1 - r.top / (innerHeight * .75));
-      if (aTarget > .99) aTarget = 1;                  // sub-pixel scroll offsets must still count as settled
+      F = clamp(innerHeight * 1.1 / Math.max(1, r.height - innerHeight), .1, .8);
+      const raw = clamp(-r.top / Math.max(1, r.height - innerHeight));
+      iTarget = clamp(raw / F);
+      target = clamp((raw - F) / (1 - F));
     };
     addEventListener("scroll", measure, { passive: true });
-    addEventListener("resize", () => { layout(); measure(); });
+    addEventListener("resize", () => { setBarH(); layout(); zoomLayout(); measure(); });
     beats.forEach(b => b.addEventListener("click", () => {
       const r = root.getBoundingClientRect();
-      scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (B[+b.dataset.beat] + .02), behavior: "smooth" });
+      const span = r.height - innerHeight;
+      scrollTo({ top: scrollY + r.top + span * (F + (1 - F) * (B[+b.dataset.beat] + .02)), behavior: "smooth" });
     }));
 
-    layout(); measure(); shown = target; aShown = aTarget;
+    layout(); zoomLayout(); measure(); shown = target; iShown = iTarget;
     { const S = stateAt(0); for (let i = 0; i < 400; i++) stepItems(1 / 30, S, 0); }   // line already running
     caption.textContent = texts[0];
 
     loopWhileVisible(root, (dt, now) => {
       const ease = Math.min(1, dt * 9);
       shown += (target - shown) * ease;
-      aShown += (aTarget - aShown) * ease;
+      iShown += (iTarget - iShown) * ease;
       if (Math.abs(target - shown) < .0005) shown = target;
-      if (Math.abs(aTarget - aShown) < .002) aShown = aTarget;
+      if (Math.abs(iTarget - iShown) < .001) iShown = iTarget;
+      intro(iShown);
+      let a = clamp((iShown - .74) / .24);                  // dots pour out of the bar at the end of the intro
+      if (a > .99) a = 1;
       const S = stateAt(shown);
       stepItems(dt, S, shown);
-      draw(now, shown, aShown);
+      draw(now, shown, a);
       let b = 0; B.forEach((v, i) => { if (shown >= v) b = i; });
       setBeat(b);
       meter.style.transform = `scaleX(${shown})`;
