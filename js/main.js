@@ -75,43 +75,59 @@
   if (finePointer) document.documentElement.classList.add("has-mouse");
 
   /* ==========================================================
-     HERO — the name as a network mesh (recipe 4, adapted)
-     portrait: scattered packets assemble into the name
-     firewall: the cursor inspects links and drops threat packets
-     disintegrate: scroll breaks the mesh into packets that flow
-                   into the spine below
+     HERO: the name as a dot mesh, wired to a map of real work
+     (recipe 4, adapted)
+     assemble:    scattered dots assemble into the name and the map
+     work map:    a trunk leaves the name and branches to every
+                  station (jobs) and build (projects); each node
+                  lights up with a one-line label as the first
+                  packet reaches it. Hover highlights a node and
+                  its route; click jumps to it further down.
+     disintegrate: scroll breaks everything into dots that drain
+                  into the spine below
 
      Performance (24 fps floor):
      - canvas renders at 1x density (a dot mesh needs no retina)
      - once assembled, the mesh is baked into an offscreen canvas
-       and blitted; only packets and the firewall patch redraw
+       and blitted; only lit nodes, labels and packets redraw
      - moving dots are batched into a few paths by alpha bucket
-     - adaptive quality: if frames run slower than 24 fps for
-       half a second, traffic is thinned, then the mesh coarsened
      ========================================================== */
   function heroNetwork() {
     const hero = $("#top");
     const canvas = $("#heroNet");
     const name = $("#name");
     const inner = $("#heroInner");
-    const dropsEl = $("#drops");
     const spine = $("#spine");
+    const pin = $(".hero-pin");
     if (!hero || !canvas || !name || !canvas.getContext) return;
 
     const small = () => innerWidth < 760;
-    const R = 120;                               // firewall radius
-    let view, nodes = [], links = new Int32Array(0), amb = [], ambLinks = [], packets = [], bursts = [];
-    let t0 = 0, spineX = 0, progress = 0, lastP = -1, drops = 0, spawnClock = 0;
-    let cache = null, quality = 0, slowTime = 0;
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, seen: false };
+    let view, nodes = [], links = new Int32Array(0), map = [], groups = [], packets = [];
+    let t0 = 0, settledAt = 0, revealed = false, spineX = 0, progress = 0, lastP = -1, spawnClock = 0;
+    let cache = null, hovered = -1, fontPx = 11;
+    const pointer = { x: -1e4, y: -1e4, active: false };
     const buckets = Array.from({ length: 8 }, () => []);   // [colour 0..1] x [alpha 0..3]
+    const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#";
+
+    // What the map shows comes from the page itself, so it never drifts from the content.
+    function sources() {
+      const work = $$(".log-entry[data-node]").map(el => ({
+        label: el.dataset.node, tag: el.dataset.nodeTag || "", live: el.classList.contains("live"), el
+      }));
+      const builds = $$(".port-btn").map(btn => {
+        const panel = document.getElementById(btn.getAttribute("aria-controls"));
+        const tag = panel ? ($(".tag", panel) || {}).textContent || "" : "";
+        return { label: $(".port-name", btn).textContent.trim(), tag: tag.split("·")[0].trim(), live: false, el: btn, port: true };
+      });
+      return [{ title: "WORK", items: work }, { title: "BUILDS", items: builds }];
+    }
 
     function build() {
       view = fitCanvas(canvas, 1);
       const cr = canvas.getBoundingClientRect();
-      const step = (small() ? 4 : 7) + (quality >= 2 ? 2 : 0);
+      const s = small() ? 4 : 7;                              // dot pitch
 
-      // Rasterise the real <h1> text at its real position, then sample it into nodes
+      // ---- Name: rasterise the real <h1>, sample it into nodes ----
       const off = document.createElement("canvas");
       off.width = Math.max(1, Math.round(view.w)); off.height = Math.max(1, Math.round(view.h));
       const o = off.getContext("2d", { willReadFrequently: true });
@@ -128,53 +144,122 @@
       const data = o.getImageData(0, 0, off.width, off.height).data;
       const grid = new Map();
       nodes = [];
-      let minX = Infinity, maxX = -Infinity;
-      for (let y = 0; y < off.height; y += step) {
-        for (let x = 0; x < off.width; x += step) {
+      const scatter = (x, y) => {
+        const a = Math.random() * Math.PI * 2, reach = 180 + Math.random() * 380;
+        return { sx: x + Math.cos(a) * reach, sy: y + Math.sin(a) * reach };
+      };
+      let nMinY = Infinity, nMaxY = -Infinity, nMaxX = -Infinity;
+      for (let y = 0; y < off.height; y += s) {
+        for (let x = 0; x < off.width; x += s) {
           if (data[(y * off.width + x) * 4 + 3] < 128) continue;
-          const angle = Math.random() * Math.PI * 2;
-          const reach = 180 + Math.random() * 380;
-          grid.set(`${x / step}|${y / step}`, nodes.length);
-          nodes.push({
-            hx: x, hy: y, x, y,
-            sx: x + Math.cos(angle) * reach, sy: y + Math.sin(angle) * reach,
-            r: Math.random(), nx: 0, d: 0, flash: 0, local: false, lx: x, ly: y
-          });
-          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          grid.set(`${x / s}|${y / s}`, nodes.length);
+          nodes.push({ hx: x, hy: y, x, y, ...scatter(x, y), r: Math.random(), nx: 0, d: 0, dim: false });
+          nMinY = Math.min(nMinY, y); nMaxY = Math.max(nMaxY, y); nMaxX = Math.max(nMaxX, x);
         }
       }
-      const spanX = Math.max(1, maxX - minX);
-      nodes.forEach(n => { n.nx = (n.hx - minX) / spanX; });
-
-      // Mesh links: right and down neighbours, plus some diagonals
       const pairs = [];
       nodes.forEach((n, i) => {
-        const c = n.hx / step, r = n.hy / step;
+        const c = n.hx / s, r = n.hy / s;
         const right = grid.get(`${c + 1}|${r}`), down = grid.get(`${c}|${r + 1}`), diag = grid.get(`${c + 1}|${r + 1}`);
         if (right !== undefined) pairs.push(i, right);
         if (down !== undefined) pairs.push(i, down);
         if (diag !== undefined && n.r < .22) pairs.push(i, diag);
       });
-      links = Int32Array.from(pairs);
 
-      // Ambient network around the name
-      const count = Math.round((small() ? 16 : 34) * (quality >= 1 ? .5 : 1));
-      amb = Array.from({ length: count }, () => ({
-        x: Math.random() * view.w, y: Math.random() * view.h,
-        vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8
-      }));
-      ambLinks = [];
-      amb.forEach((a, i) => {
-        amb.map((b, j) => [j, (a.x - b.x) ** 2 + (a.y - b.y) ** 2])
-          .filter(([j]) => j !== i).sort((p, q) => p[1] - q[1]).slice(0, 2)
-          .forEach(([j]) => { if (i < j) ambLinks.push(i, j); });
+      // ---- Work map: where there is room for it ----
+      const rel = el => { const r = el.getBoundingClientRect(); return { l: r.left - cr.left, t: r.top - cr.top, r: r.right - cr.left, b: r.bottom - cr.top, h: r.height }; };
+      const spec = $(".hero .spec"), cta = $(".hero .cta-row"), top = $(".hero-top");
+      const specBox = spec && spec.offsetParent ? rel(spec) : null;
+      const ctaBox = cta ? rel(cta) : null;
+      const topBox = top ? rel(top) : { b: 80 };
+      const line = $(".hero-line");
+      const textRight = Math.max(nMaxX, line ? rel(line).r : 0);
+      const snap = v => Math.round(v / s) * s;
+      let region, anchor, stacked = false;
+      if (!small() && view.w - textRight > 420) {
+        region = { x0: snap(textRight + 90), x1: view.w - 60, y0: snap(topBox.b + 40), y1: snap((specBox || ctaBox).t - 36) };
+        anchor = [snap(nMaxX + 2 * s), snap((nMinY + nMaxY) / 2)];
+      } else {
+        // narrow: under the buttons, branching off the left edge
+        stacked = true;
+        const y0 = snap((ctaBox ? ctaBox.b : view.h * .7) + 36);
+        region = { x0: snap((ctaBox ? ctaBox.l : 20) + 18), x1: view.w - 16, y0: y0 + 18, y1: view.h - 18 };
+        anchor = [snap(ctaBox ? ctaBox.l : 20), y0];
+      }
+      fontPx = stacked ? 9 : 11;
+      const all = sources();
+      const colW = (region.x1 - region.x0) / 2;
+      const rowsMax = Math.max(...all.map(g => g.items.length));
+      const minGap = stacked ? 22 : 30;
+      const headH = stacked ? 0 : 30;
+      const gap = Math.min(stacked ? 30 : 58, (region.y1 - region.y0 - headH) / Math.max(1, rowsMax - 1));
+      const fits = Math.max(0, Math.floor((region.y1 - region.y0 - headH) / Math.max(minGap, gap)) + 1);
+      map = []; groups = [];
+      const trunkY = anchor[1];
+      const pathDots = new Map();                             // dedupe dots shared by routes
+      const dotAt = (x, y) => {
+        const k = `${Math.round(x)}|${Math.round(y)}`;
+        if (pathDots.has(k)) return pathDots.get(k);
+        nodes.push({ hx: x, hy: y, x, y, ...scatter(x, y), r: Math.random(), nx: 0, d: 0, dim: true });
+        pathDots.set(k, nodes.length - 1);
+        return nodes.length - 1;
+      };
+      const route = pts => {                                  // dots every pitch along an orthogonal route
+        let prev = -1;
+        for (let i = 1; i < pts.length; i++) {
+          const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+          const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / s));
+          for (let j = i === 1 ? 0 : 1; j <= n; j++) {
+            const k = dotAt(lerp(ax, bx, j / n), lerp(ay, by, j / n));
+            if (prev >= 0 && prev !== k) pairs.push(prev, k);
+            prev = k;
+          }
+        }
+      };
+      all.forEach((g, gi) => {
+        const items = g.items.slice(0, gap >= minGap ? g.items.length : fits);
+        if (!items.length || (stacked && fits < 2)) return;
+        const colX = snap(region.x0 + gi * colW + (stacked ? 14 : 30));
+        const busX = colX - (stacked ? 2 : 4) * s;
+        const y0 = snap(region.y0 + headH);
+        groups.push({ title: g.title, x: busX, y: region.y0 + 4 });
+        items.forEach((it, i) => {
+          const y = snap(y0 + i * gap);
+          const path = [anchor, [busX, trunkY], [busX, y], [colX, y]];
+          route(path);
+          // the node: a small block of dots, like a port
+          const cells = [];
+          const cw = stacked ? 3 : 4, ch = stacked ? 2 : 3;
+          for (let r = 0; r < ch; r++) for (let c = 0; c < cw; c++) {
+            const k = dotAt(colX + c * s, y - Math.floor(ch / 2) * s + r * s);
+            cells.push(k);
+            if (c) pairs.push(k - 1, k);
+            if (r) pairs.push(k - cw, k);
+          }
+          map.push({ ...it, x: colX, y, w: (cw - 1) * s, path, cells, len: 0, lit: -1, flash: 0, order: map.length });
+        });
       });
-      packets = []; bursts = []; cache = null; lastP = -1;
+      // route length, for packets
+      map.forEach(m => { let L = 0; for (let i = 1; i < m.path.length; i++) L += Math.abs(m.path[i][0] - m.path[i - 1][0]) + Math.abs(m.path[i][1] - m.path[i - 1][1]); m.len = L; });
+      // reveal order: live work first, then the rest top to bottom, alternating columns
+      map.sort((a, b) => (b.live - a.live) || (a.y - b.y) || (a.x - b.x)).forEach((m, i) => { m.order = i; });
+      map.sort((a, b) => (a.x - b.x) || (a.y - b.y));
+
+      const ctx = view.ctx;
+      ctx.font = `500 ${fontPx}px "IBM Plex Mono", monospace`;
+      // on a phone only live roles keep their tag; the rest would run off the screen
+      map.forEach(m => { if (stacked && !m.live) m.tag = ""; m.text = m.tag ? `${m.label} · ${m.tag}` : m.label; m.tw = ctx.measureText(m.text).width; });
+
+      links = Int32Array.from(pairs);
+      let minX = Infinity, maxX = -Infinity;
+      nodes.forEach(n => { minX = Math.min(minX, n.hx); maxX = Math.max(maxX, n.hx); });
+      nodes.forEach(n => { n.nx = (n.hx - minX) / Math.max(1, maxX - minX); });
+      packets = []; cache = null; lastP = -1;
       spineX = spine ? spine.getBoundingClientRect().left - cr.left : 40;
       document.documentElement.classList.add("net-on");
     }
 
-    // The settled mesh, drawn once into an offscreen canvas
+    const DIM = .28;                                         // unlit map dots
     function bake() {
       cache = document.createElement("canvas");
       cache.width = canvas.width; cache.height = canvas.height;
@@ -184,120 +269,61 @@
       g.beginPath();
       for (let i = 0; i < links.length; i += 2) {
         const a = nodes[links[i]], b = nodes[links[i + 1]];
+        if (a.dim && b.dim) continue;                         // routes read as dots, not lines
         g.moveTo(a.hx, a.hy); g.lineTo(b.hx, b.hy);
       }
       g.stroke();
-      const s = small() ? 1.6 : 2;
+      const sz = small() ? 1.6 : 2;
       g.fillStyle = COLOR.text;
-      g.beginPath();
-      for (const n of nodes) g.rect(n.hx - s / 2, n.hy - s / 2, s, s);
-      g.fill();
-    }
-
-    function spawnPacket() {
-      if (!nodes.length || !amb.length) return;
-      const src = amb[Math.floor(Math.random() * amb.length)];
-      const target = Math.floor(Math.random() * nodes.length);
-      const n = nodes[target];
-      const dist = Math.hypot(n.hx - src.x, n.hy - src.y);
-      packets.push({ sx: src.x, sy: src.y, target, t: 0, dur: clamp(dist / 280, .6, 3), threat: Math.random() < .18, x: src.x, y: src.y });
-    }
-
-    function drop(p) {
-      p.dead = true;
-      bursts.push({ x: p.x, y: p.y, t: 0 });
-      drops++;
-      if (dropsEl) dropsEl.textContent = String(drops).padStart(3, "0");
-    }
-
-    function adapt(dt) {
-      // dt is capped at 50 ms by the loop; anything over 1/24 s is below the floor
-      if (dt > 1 / 24) slowTime += dt; else slowTime = Math.max(0, slowTime - dt * .5);
-      if (slowTime > .5 && quality < 2) {
-        quality++; slowTime = 0;
-        build(); t0 = performance.now() - 5000;
+      for (const dim of [false, true]) {
+        g.globalAlpha = dim ? DIM : 1;
+        g.beginPath();
+        for (const n of nodes) if (n.dim === dim) g.rect(n.hx - sz / 2, n.hy - sz / 2, sz, sz);
+        g.fill();
       }
+      g.globalAlpha = 1;
+    }
+
+    // a point at distance t (0..1) along a node's route
+    function along(m, t) {
+      let d = t * m.len;
+      for (let i = 1; i < m.path.length; i++) {
+        const [ax, ay] = m.path[i - 1], [bx, by] = m.path[i];
+        const l = Math.abs(bx - ax) + Math.abs(by - ay);
+        if (d <= l) { const f = l ? d / l : 0; return [lerp(ax, bx, f), lerp(ay, by, f)]; }
+        d -= l;
+      }
+      return m.path[m.path.length - 1];
+    }
+    const send = (m, reveal = false) => packets.push({ m, t: 0, dur: clamp(m.len / (reveal ? 900 : 320), .35, 3), reveal });
+
+    function hitTest() {
+      hovered = -1;
+      if (!pointer.active) return;
+      map.forEach((m, i) => {
+        if (m.lit < 0) return;
+        if (pointer.x > m.x - 8 && pointer.x < m.x + m.w + 16 + m.tw && Math.abs(pointer.y - m.y) < 13) hovered = i;
+      });
+      if (pin) pin.style.cursor = hovered >= 0 ? "pointer" : "";
     }
 
     function frame(dt, now) {
-      adapt(dt);
       const { ctx, w, h } = view;
       const te = clamp((now - t0) / 2200);   // assembly progress
       const p = progress;                    // scroll progress
       const size = small() ? 1.6 : 2;
       ctx.clearRect(0, 0, w, h);
 
-      if (inner && p !== lastP) {            // style writes only when the scroll position changed
+      if (inner && p !== lastP) {
         inner.style.opacity = String(clamp(1 - p * 2.4));
         inner.style.transform = `translateY(${-p * 90}px)`;
         lastP = p;
       }
 
-      // pointer follows with a little lag, which reads as weight
-      const follow = 1 - Math.exp(-14 * dt);
-      pointer.x += (pointer.tx - pointer.x) * follow;
-      pointer.y += (pointer.ty - pointer.y) * follow;
-      const pa = pointer.active && p < .2 && te >= 1;
-
-      // ---- Ambient network ----
-      const ambAlpha = clamp(1 - p * 2) * clamp(te * 2);
-      for (const a of amb) {
-        a.x += a.vx * dt; a.y += a.vy * dt;
-        if (a.x < 0 || a.x > w) a.vx *= -1;
-        if (a.y < 0 || a.y > h) a.vy *= -1;
-      }
-      if (ambAlpha > 0) {
-        ctx.globalAlpha = ambAlpha;
-        ctx.strokeStyle = "rgba(231,234,240,.07)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let i = 0; i < ambLinks.length; i += 2) { const a = amb[ambLinks[i]], b = amb[ambLinks[i + 1]]; ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
-        ctx.stroke();
-        ctx.fillStyle = "rgba(231,234,240,.35)";
-        ctx.beginPath();
-        for (const a of amb) ctx.rect(a.x - 1.5, a.y - 1.5, 3, 3);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
       if (te >= 1 && p === 0) {
-        // ---- Settled: blit the baked mesh, redraw only the firewall patch ----
         if (!cache) bake();
         ctx.drawImage(cache, 0, 0, w, h);
-        if (pa) {
-          const reach = R + 10;
-          for (const n of nodes) {
-            const dx = n.hx - pointer.x, dy = n.hy - pointer.y;
-            n.local = dx * dx + dy * dy < reach * reach;
-            if (!n.local) continue;
-            const dd = Math.hypot(dx, dy);
-            const push = dd < R && dd > .01 ? Math.pow(1 - dd / R, 2) * 28 : 0;
-            n.lx = n.hx + (push ? dx / dd * push : 0);
-            n.ly = n.hy + (push ? dy / dd * push : 0);
-          }
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(pointer.x, pointer.y, reach, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.clearRect(pointer.x - reach, pointer.y - reach, reach * 2, reach * 2);
-          ctx.strokeStyle = COLOR.warn;
-          ctx.globalAlpha = .75;
-          ctx.beginPath();
-          for (let i = 0; i < links.length; i += 2) {
-            const a = nodes[links[i]], b = nodes[links[i + 1]];
-            if (!a.local || !b.local) continue;
-            ctx.moveTo(a.lx, a.ly); ctx.lineTo(b.lx, b.ly);
-          }
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = COLOR.text;
-          ctx.beginPath();
-          for (const n of nodes) if (n.local) ctx.rect(n.lx - size / 2, n.ly - size / 2, size, size);
-          ctx.fill();
-          ctx.restore();
-        }
       } else {
-        // ---- Moving: assemble and/or disintegrate, batched draws ----
         for (const n of nodes) {
           const k = easeOut(clamp((te - n.r * .4) / .6));
           let x = lerp(n.sx, n.hx, k), y = lerp(n.sy, n.hy, k);
@@ -316,14 +342,14 @@
           ctx.beginPath();
           for (let i = 0; i < links.length; i += 2) {
             const a = nodes[links[i]], b = nodes[links[i + 1]];
-            if (a.d > .02 || b.d > .02) continue;
+            if (a.d > .02 || b.d > .02 || (a.dim && b.dim)) continue;
             ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
           }
           ctx.stroke();
         }
         buckets.forEach(b => { b.length = 0; });
         for (const n of nodes) {
-          let alpha = .25 + .75 * clamp((te - n.r * .4) / .6);
+          let alpha = (.25 + .75 * clamp((te - n.r * .4) / .6)) * (n.dim && n.d === 0 ? DIM : 1);
           if (n.d > .7) alpha *= 1 - (n.d - .7) / .3;
           if (alpha <= .02) continue;
           buckets[(n.d > 0 ? 4 : 0) + Math.min(3, Math.floor(alpha * 4))].push(n);
@@ -351,76 +377,87 @@
         ctx.globalAlpha = 1;
       }
 
-      // ---- Packets ----
-      if (te > .7 && p < .25) {
+      // ---- The map comes alive once the mesh has settled ----
+      if (te < 1) return;
+      if (!settledAt) settledAt = now;
+      const mapAlpha = clamp(1 - p * 4);
+      if (mapAlpha <= 0) return;
+
+      // reveal: one packet per node, in order; the node lights when it lands
+      if (!revealed) {
+        map.forEach(m => {
+          if (m.lit < 0 && !m.sent && now - settledAt > 250 + m.order * 210) { m.sent = true; send(m, true); }
+        });
+        if (map.every(m => m.lit >= 0)) revealed = true;
+      } else if (p < .2) {
         spawnClock += dt;
-        const every = (small() ? .42 : .2) * (quality >= 1 ? 2 : 1);
-        while (spawnClock > every) { spawnClock -= every; spawnPacket(); }
-      }
-      const packetAlpha = clamp(1 - p * 4);
-      if (packetAlpha > 0) ctx.lineWidth = 1;
-      for (const pk of packets) {
-        if (pk.dead) continue;
-        pk.t += dt / pk.dur;
-        const n = nodes[pk.target];
-        const nx = te >= 1 && p === 0 ? n.hx : n.x, ny = te >= 1 && p === 0 ? n.hy : n.y;
-        pk.x = lerp(pk.sx, nx, pk.t); pk.y = lerp(pk.sy, ny, pk.t);
-        if (pk.threat) {
-          if (pa && Math.hypot(pk.x - pointer.x, pk.y - pointer.y) < R) { drop(pk); continue; }
-          if (pk.t > .85) { drop(pk); continue; }   // the perimeter catches the rest
+        while (spawnClock > .55) {
+          spawnClock -= .55;
+          if (map.length) send(map[Math.floor(Math.random() * map.length)]);
         }
-        if (pk.t >= 1) { pk.dead = true; n.flash = 1; continue; }
-        if (packetAlpha <= 0) continue;
-        const back = clamp(pk.t - .06);
-        ctx.globalAlpha = .55 * packetAlpha;
-        ctx.strokeStyle = pk.threat ? COLOR.fail : COLOR.text;
+      }
+
+      ctx.globalAlpha = mapAlpha;
+      ctx.font = `500 ${fontPx}px "IBM Plex Mono", monospace`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+
+      // column headings
+      ctx.fillStyle = COLOR.data;
+      if (fontPx > 9) groups.forEach(g => ctx.fillText(g.title, g.x, g.y));
+
+      // hovered route in accent
+      if (hovered >= 0) {
+        const m = map[hovered];
+        ctx.strokeStyle = COLOR.accent;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(lerp(pk.sx, nx, back), lerp(pk.sy, ny, back));
-        ctx.lineTo(pk.x, pk.y);
+        m.path.forEach(([x, y], i) => (i ? ctx.lineTo(x + .5, y + .5) : ctx.moveTo(x + .5, y + .5)));
         ctx.stroke();
-        ctx.globalAlpha = packetAlpha;
-        ctx.fillStyle = pk.threat ? COLOR.fail : COLOR.text;
-        ctx.fillRect(pk.x - 1.5, pk.y - 1.5, 3, 3);
+      }
+
+      // packets
+      for (const pk of packets) {
+        pk.t += dt / pk.dur;
+        if (pk.t >= 1) {
+          pk.dead = true;
+          if (pk.m.lit < 0) pk.m.lit = now;
+          pk.m.flash = 1;
+          continue;
+        }
+        const [x, y] = along(pk.m, easeInOut(pk.t));
+        ctx.fillStyle = pk.reveal || pk.m.live ? COLOR.accent : COLOR.data;
+        ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
       }
       packets = packets.filter(pk => !pk.dead);
 
-      // arrival flashes (a handful of nodes at most)
-      ctx.fillStyle = COLOR.accent;
-      for (const n of nodes) {
-        if (n.flash <= 0) continue;
-        n.flash = Math.max(0, n.flash - dt * 3);
-        ctx.globalAlpha = n.flash * packetAlpha;
-        ctx.fillRect(n.hx - 2, n.hy - 2, 4, 4);
-      }
-
-      // dropped threats: a small X that fades
-      ctx.strokeStyle = COLOR.fail;
-      for (const b of bursts) {
-        b.t += dt * 2.2;
-        if (b.t >= 1) continue;
-        const s = 4 + b.t * 4;
-        ctx.globalAlpha = 1 - b.t;
+      // lit nodes + labels
+      map.forEach((m, i) => {
+        if (m.lit < 0) return;
+        const hot = i === hovered;
+        m.flash = Math.max(0, m.flash - dt * 2.5);
+        ctx.fillStyle = hot || m.flash > .5 ? COLOR.accent : COLOR.text;
         ctx.beginPath();
-        ctx.moveTo(b.x - s, b.y - s); ctx.lineTo(b.x + s, b.y + s);
-        ctx.moveTo(b.x + s, b.y - s); ctx.lineTo(b.x - s, b.y + s);
-        ctx.stroke();
-      }
-      bursts = bursts.filter(b => b.t < 1);
+        for (const k of m.cells) { const n = nodes[k]; ctx.rect(n.hx - size / 2 - .5, n.hy - size / 2 - .5, size + 1, size + 1); }
+        ctx.fill();
 
-      // firewall ring around the cursor
-      if (pa) {
-        ctx.globalAlpha = .55;
-        ctx.strokeStyle = COLOR.warn;
-        ctx.setLineDash([3, 5]);
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, R, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha = .85;
-        ctx.fillStyle = COLOR.warn;
-        ctx.font = "500 11px 'IBM Plex Mono', monospace";
-        ctx.fillText("FW · INSPECT", pointer.x + R * .72, pointer.y - R * .72);
-      }
+        // label decodes in over 400 ms (recipe 12), then stays
+        const age = m.old ? 1 : (now - m.lit) / 400;
+        let txt = m.text;
+        if (age < 1) {
+          const shown = Math.floor(age * txt.length);
+          txt = txt.split("").map((ch, j) => (j < shown || ch === " " || ch === "·" ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join("");
+        }
+        const lx = m.x + m.w + (fontPx > 9 ? 14 : 10);
+        const cut = m.label.length;
+        ctx.fillStyle = hot ? COLOR.accent : COLOR.text;
+        ctx.fillText(txt.slice(0, cut), lx, m.y);
+        if (txt.length > cut) {
+          const w1 = ctx.measureText(txt.slice(0, cut)).width;
+          ctx.fillStyle = m.live ? COLOR.pass || "#3fb27f" : "#8a93a3";
+          ctx.fillText(txt.slice(cut), lx + w1, m.y);
+        }
+      });
       ctx.globalAlpha = 1;
     }
 
@@ -429,32 +466,44 @@
       try { build(); } catch { return; }
       t0 = performance.now();
 
-      if (reducedMotion) {             // one still frame: the assembled mesh
-        t0 = performance.now() - 5000;
-        frame(0, performance.now());
-        addEventListener("resize", () => { build(); frame(0, performance.now()); });
+      if (reducedMotion) {             // one still frame: assembled mesh, every node lit
+        const still = () => {
+          t0 = performance.now() - 5000; settledAt = 1; revealed = true;
+          map.forEach(m => { m.lit = 1; m.old = true; });      // lit long ago: no decode
+          frame(0, performance.now());
+        };
+        still();
+        addEventListener("resize", () => { build(); still(); });
         return;
       }
 
-      // The hero scrolls normally; progress is how far it has left the screen
       let queued = false;
       const track = () => { queued = false; progress = clamp(-hero.getBoundingClientRect().top / (hero.offsetHeight * .85)); };
       addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(track); } }, { passive: true });
       track();
-      if (finePointer) {
-        const pin = $(".hero-pin");
+
+      if (finePointer && pin) {
         pin.addEventListener("pointermove", e => {
           const r = canvas.getBoundingClientRect();
-          pointer.tx = e.clientX - r.left; pointer.ty = e.clientY - r.top;
-          if (!pointer.seen) { pointer.x = pointer.tx; pointer.y = pointer.ty; pointer.seen = true; }
-          pointer.active = true;
+          pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; pointer.active = true;
+          hitTest();
         });
-        pin.addEventListener("pointerleave", () => { pointer.active = false; pointer.seen = false; });
+        pin.addEventListener("pointerleave", () => { pointer.active = false; hitTest(); });
       }
+      if (pin) pin.addEventListener("click", e => {
+        if (hovered < 0 || e.target.closest("a, button")) return;
+        const m = map[hovered];
+        if (m.port) { m.el.click(); ($("#switch") || m.el).scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else m.el.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
       let resizeTimer = 0;
       addEventListener("resize", () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { build(); t0 = performance.now() - 5000; }, 150);
+        resizeTimer = setTimeout(() => {
+          build(); t0 = performance.now() - 5000;
+          if (revealed) map.forEach(m => { m.lit = 1; m.old = true; });      // already introduced: no second reveal
+        }, 150);
       });
       loopWhileVisible(hero, frame);
     };

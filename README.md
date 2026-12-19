@@ -1,6 +1,6 @@
 # Kunal Pandya — Portfolio
 
-Personal portfolio built as **one network**. The hero is a live mesh that spells my name, with packets routing across it and the cursor acting as a firewall that drops threat packets. Scrolling breaks the mesh apart into packets that drain into a single trunk link (the spine), and each section lights up as traffic reaches it. It reflects my work in test engineering at Siemens RUGGEDCOM.
+Personal portfolio built as **one network**. The hero is a dot mesh that spells my name, wired to a map of my real work: every job and build is a node that lights up as the first packet reaches it. Scrolling breaks the mesh apart into packets that drain into a single trunk link (the spine), and each section lights up as traffic reaches it. It reflects my work in test engineering at Siemens RUGGEDCOM.
 
 **Live:** https://kunalpanda.github.io/Portfolio/
 
@@ -24,7 +24,7 @@ og-image.png     — 1200×630 link-preview image
 Adapted from the creative-frontend skill's `references/animations.md`:
 
 - **Hero mesh (recipe 4, particles):** the `<h1>` is sampled into nodes that assemble on load and disintegrate into the spine on scroll.
-- **Firewall:** on mouse and trackpad, nodes give way around the cursor, the links it inspects turn amber, and threat packets are dropped.
+- **Work map:** a trunk leaves the name and branches to each station (from the Station log) and build (from the project switch). Nodes light up one by one with a decoding label. Hovering a node traces its route in orange; clicking it scrolls to that job or opens that project's port. The map reads its nodes from the page, so it stays in sync with the content. On phones it sits under the buttons.
 - **Text decode (12):** the role line and the incident title.
 - **Number odometer (13):** status readouts.
 - **Clip-path reveal (10):** section headings, triggered when traffic on the spine reaches them.
@@ -37,7 +37,7 @@ Adapted from the creative-frontend skill's `references/animations.md`:
 
 Target: 24 fps or better on every state with a 4× CPU slowdown.
 
-- The hero canvas renders at 1× density. Once assembled, the mesh is baked to an offscreen canvas and blitted; only packets and the firewall patch redraw.
+- The hero canvas renders at 1× density. Once assembled, the mesh is baked to an offscreen canvas and blitted; only lit nodes, labels and packets redraw.
 - Moving dots are batched into a few paths by alpha, not drawn one at a time.
 - Adaptive quality: if frames run below 24 fps for half a second, traffic is thinned, then the mesh coarsened.
 - The spine updates on scroll only; its packets are a CSS animation.
